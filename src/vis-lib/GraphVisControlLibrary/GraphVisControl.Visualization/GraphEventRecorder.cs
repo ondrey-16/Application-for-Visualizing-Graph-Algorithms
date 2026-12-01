@@ -66,6 +66,19 @@ public sealed class GraphEventRecorder : IDisposable
     }
 
     /// <summary>
+    /// A copy of events recorded from the given index on - lets a visualization consume events while the algorithm runs.
+    /// </summary>
+    /// <param name="from">Index of the first event to return.</param>
+    public IReadOnlyList<IGraphEvent> GetEvents(int from)
+    {
+        lock (_lock)
+        {
+            int start = Math.Clamp(from, 0, _events.Count);
+            return _events.GetRange(start, _events.Count - start);
+        }
+    }
+
+    /// <summary>
     /// Stops observing the graph.
     /// </summary>
     public void Dispose()

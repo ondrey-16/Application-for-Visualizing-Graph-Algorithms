@@ -5,8 +5,9 @@ namespace GUIApp.Models;
 public sealed class GraphFormatException(string message) : Exception(message);
 
 /// <summary>
-/// Format pliku: jedna krawędź w wierszu - "from to", "from to weight" albo "from to weight cost".
-/// Wierzchołki to liczby 0..n−1, liczby rzeczywiste zapisujemy z kropką. Puste wiersze i komentarze (#) są pomijane.
+/// Format pliku: jedna krawędź w wierszu - "from to" (graf nieważony), "from to weight" (graf ważony, sieć przepływowa)
+/// albo "from to weight cost" (sieć z kosztami). Wierzchołki to liczby 0..n−1, liczby rzeczywiste zapisujemy z kropką.
+/// Puste wiersze i komentarze (#) są pomijane. Zgodność danych z rodzajem grafu sprawdza <see cref="GraphFactory"/>.
 /// </summary>
 /// <remarks>
 /// Parser jest po stronie aplikacji, aby niezależnie od kultury systemu czytać "2.5", wskazywać numer błędnego
@@ -16,7 +17,7 @@ public static class GraphFileParser
 {
     public const int MaxVertices = 2000;
 
-    public static GraphDefinition Parse(string name, string content, bool directed)
+    public static GraphDefinition Parse(string name, string content, GraphKind kind)
     {
         var edges = new List<EdgeDefinition>();
         int? columns = null;
@@ -66,7 +67,7 @@ public static class GraphFileParser
             throw new GraphFormatException($"Graf ma {vertexCount} wierzchołków, limit to {MaxVertices}.");
         }
 
-        return new GraphDefinition(name, vertexCount, edges, directed);
+        return new GraphDefinition(name, vertexCount, edges, kind);
     }
 
     private static int ParseVertex(string token, int line)

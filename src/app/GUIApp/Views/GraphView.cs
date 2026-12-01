@@ -88,11 +88,17 @@ public sealed class GraphView : Control
         float dt = _lastFrame is TimeSpan last ? (float)(time - last).TotalSeconds : 0f;
         _lastFrame = time;
 
-        if (Session?.Tick(Math.Clamp(dt, 0f, 0.1f)) == true)
+        try
         {
-            InvalidateVisual();
+            if (Session?.Tick(Math.Clamp(dt, 0f, 0.1f)) == true)
+            {
+                InvalidateVisual();
+            }
         }
-        RequestFrame();
+        finally
+        {
+            RequestFrame(); // pętla animacji trwa nawet po błędzie w pojedynczej klatce
+        }
     }
 
     // ---------- przeciąganie wierzchołków ----------

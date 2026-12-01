@@ -20,7 +20,40 @@ public interface IGraphAlgorithm
     public IReadOnlyList<AlgorithmParameter> Parameters { get; }
 
     /// <summary>
+    /// Czy algorytm biblioteki przyjmuje graf tego typu.
+    /// </summary>
+    public bool Supports(IVisualGraph graph);
+
+    /// <summary>
     /// Wykonuje algorytm na grafie emitującym zdarzenia i zwraca czytelny opis wyniku.
     /// </summary>
-    public string Run(GraphBase<double> graph, IReadOnlyDictionary<string, int> arguments);
+    public string Run(IVisualGraph graph, IReadOnlyDictionary<string, int> arguments);
+}
+
+/// <summary>
+/// Algorytm działający na jednym typie grafu biblioteki (np. <see cref="GraphBase{T}"/> dla algorytmów ważonych).
+/// </summary>
+public abstract class GraphAlgorithm<TGraph> : IGraphAlgorithm where TGraph : class, IVisualGraph
+{
+    public abstract string Name { get; }
+    public abstract IReadOnlyList<AlgorithmParameter> Parameters { get; }
+
+    public bool Supports(IVisualGraph graph) => graph is TGraph;
+
+    public string Run(IVisualGraph graph, IReadOnlyDictionary<string, int> arguments) => Run((TGraph)graph, arguments);
+
+    protected abstract string Run(TGraph graph, IReadOnlyDictionary<string, int> arguments);
+}
+
+internal static class CommonParameters
+{
+    public static IReadOnlyList<AlgorithmParameter> None { get; } = [];
+
+    public static IReadOnlyList<AlgorithmParameter> Start { get; } = [new("source", "Wierzchołek startowy")];
+
+    public static IReadOnlyList<AlgorithmParameter> SourceAndTarget { get; } =
+    [
+        new("source", "Wierzchołek startowy"),
+        new("target", "Wierzchołek docelowy", DefaultsToLastVertex: true),
+    ];
 }

@@ -1,4 +1,5 @@
 using System.Globalization;
+using GUIApp.Models;
 using GUIApp.Visualization;
 using SkiaSharp;
 
@@ -89,7 +90,9 @@ public sealed class GraphRenderer(VisualTheme theme)
             return;
         }
 
-        string text = edge.Definition.Cost is double cost ? $"{Format(weight)} / {Format(cost)}" : Format(weight);
+        string text = graph.Graph.Kind == GraphKind.CostNetwork && edge.Definition.Cost is double cost
+            ? $"{Format(weight)} / {Format(cost)}"
+            : Format(weight);
         SKPoint a = viewport.ToScreen(graph.Vertices[edge.From].Position);
         SKPoint b = viewport.ToScreen(graph.Vertices[edge.To].Position);
         var middle = new SKPoint((a.X + b.X) / 2, (a.Y + b.Y) / 2);

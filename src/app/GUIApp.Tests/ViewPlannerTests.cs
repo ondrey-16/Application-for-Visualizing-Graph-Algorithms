@@ -15,7 +15,7 @@ public class ViewPlannerTests
     [InlineData(2)]
     public void TinyGraphs_AreHandled(int vertexCount)
     {
-        var graph = new GraphDefinition("mały", vertexCount, [], Directed: false);
+        var graph = new GraphDefinition("mały", vertexCount, [], GraphKind.Undirected);
 
         Assert.Equal(vertexCount, Arrange(graph).Length);
     }

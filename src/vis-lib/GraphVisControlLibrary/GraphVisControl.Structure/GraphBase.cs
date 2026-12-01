@@ -4,7 +4,7 @@ namespace AVGA.GraphVisControlLibrary;
 /// Abstract class for unweighted graphs objects.
 /// </summary>
 /// <typeparam name="T">Type of edges weights.</typeparam>
-public abstract class GraphBase : IGraphMethods, IGraphWithEvent
+public abstract class GraphBase : IGraphMethods, IGraphWithEvent, IVisualGraph
 {
     /// <summary>
     /// A graph representation based on a adjacency dictionary.
@@ -74,7 +74,7 @@ public abstract class GraphBase : IGraphMethods, IGraphWithEvent
 /// Abstract class for weighted graphs objects.
 /// </summary>
 /// <typeparam name="T">Type of edges weights.</typeparam>
-public abstract class GraphBase<T> : IWeightedGraphMethods<T>, IGraphWithEvent
+public abstract class GraphBase<T> : IWeightedGraphMethods<T>, IGraphWithEvent, IVisualGraph
 {
     /// <summary>
     /// A graph representation based on a adjacency dictionary.

@@ -4,6 +4,7 @@ namespace GUIApp.Visualization;
 
 /// <summary>
 /// Sterowanie odtwarzaniem: pozycja (liczba zastosowanych kroków 0..Count), zegar, start/pauza/przewijanie.
+/// Gdy odtwarzanie dogoni działający algorytm, czeka na kolejne kroki; kończy się dopiero po zamknięciu przebiegu.
 /// </summary>
 public sealed class Playback(CanvasManager canvas, Timeline timeline)
 {
@@ -11,6 +12,7 @@ public sealed class Playback(CanvasManager canvas, Timeline timeline)
 
     public int Position { get; private set; }
     public int Count => timeline.Count;
+    public bool IsComplete => timeline.IsComplete;
     public bool IsPlaying { get; private set; }
     public double StepsPerSecond { get; set; } = 2;
 
@@ -23,11 +25,11 @@ public sealed class Playback(CanvasManager canvas, Timeline timeline)
 
     public void Play()
     {
-        if (Count == 0)
+        if (IsComplete && Count == 0)
         {
             return;
         }
-        if (Position >= Count)
+        if (IsComplete && Position >= Count)
         {
             MoveTo(0, snap: true);
         }
@@ -75,20 +77,19 @@ public sealed class Playback(CanvasManager canvas, Timeline timeline)
             return false;
         }
 
-        _pendingSteps += dt * StepsPerSecond;
-        int steps = (int)_pendingSteps;
-        if (steps == 0)
+        // Czekając na algorytm nie zbieramy zaległości - nowy krok pokaże się od razu, ale bez "przeskoku".
+        _pendingSteps = Math.Min(_pendingSteps + dt * StepsPerSecond, Math.Max(1, Count - Position));
+        int steps = Math.Min((int)_pendingSteps, Count - Position);
+        if (steps > 0)
         {
-            return false;
+            _pendingSteps -= steps;
+            MoveTo(Position + steps, snap: false);
         }
-
-        _pendingSteps -= steps;
-        MoveTo(Math.Min(Count, Position + steps), snap: false);
-        if (Position == Count)
+        if (Position == Count && IsComplete)
         {
             SetPlaying(false);
         }
-        return true;
+        return steps > 0;
     }
 
     private void SetPlaying(bool value)

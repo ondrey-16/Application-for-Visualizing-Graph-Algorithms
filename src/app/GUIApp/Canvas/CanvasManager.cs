@@ -118,6 +118,11 @@ public class CanvasManager : IGraphVisualizer
         }
     }
 
+    /// <summary>
+    /// Nowy rysunek tego samego grafu w stanie początkowym (np. do liczenia snapshotów poza widokiem).
+    /// </summary>
+    public CanvasManager CreateIdleCopy() => new(Graph, Positions());
+
     public Vector2[] Positions()
     {
         lock (SyncRoot)

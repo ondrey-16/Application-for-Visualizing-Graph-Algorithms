@@ -114,4 +114,34 @@ public class GraphEventRecorderTests
         Assert.Throws<OperationCanceledException>(() => graph.VisitVertex(1));
         Assert.Equal(1, recorder.Count);
     }
+
+    [Fact]
+    public void GetEvents_ReturnsEventsFromIndex()
+    {
+        var graph = Path(3);
+        using var recorder = new GraphEventRecorder(graph);
+        graph.VisitVertex(0);
+        graph.VisitVertex(1);
+        graph.VisitVertex(2);
+
+        Assert.Equal([new VertexVisitedEvent(1), new VertexVisitedEvent(2)], recorder.GetEvents(1));
+        Assert.Empty(recorder.GetEvents(3));
+    }
+
+    [Fact]
+    public void AllGraphTypes_AreVisualGraphs()
+    {
+        IVisualGraph[] graphs =
+        [
+            new Graph(2), new Graph<double>(2), new DirectedGraph(2), new DirectedGraph<double>(2),
+            new Network<double>(2), new CostNetwork<double, double>(2),
+        ];
+
+        foreach (var graph in graphs)
+        {
+            using var recorder = new GraphEventRecorder(graph);
+            graph.TraverseEdge(0, 1);
+            Assert.Equal([new EdgeTraversedEvent(0, 1)], recorder.Events);
+        }
+    }
 }

@@ -1,4 +1,5 @@
 using System.Numerics;
+using GUIApp.Models;
 using GUIApp.Visualization;
 
 namespace GUIApp.Tests;
@@ -42,7 +43,7 @@ public class CanvasManagerTests
     [Fact]
     public void TraverseEdge_AgainstDirection_IsIgnoredInDirectedGraph()
     {
-        var canvas = TestGraphs.Canvas(TestGraphs.Path(3, directed: true));
+        var canvas = TestGraphs.Canvas(TestGraphs.Path(3, GraphKind.Directed));
 
         canvas.TraverseEdge(1, 0);
 
