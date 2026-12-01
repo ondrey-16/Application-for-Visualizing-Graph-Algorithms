@@ -1,4 +1,4 @@
-﻿namespace GUIApp.Visualization;
+namespace GUIApp.Visualization;
 
 /// <summary>
 /// Krawędź na rysunku.

@@ -1,4 +1,4 @@
-﻿using System.Numerics;
+using System.Numerics;
 using IGraphMethods = AVGA.GraphVisControlLibrary.IGraphMethods; // bez całej przestrzeni: biblioteka ma własne Queue<T>
 
 namespace GUIApp.Visualization;

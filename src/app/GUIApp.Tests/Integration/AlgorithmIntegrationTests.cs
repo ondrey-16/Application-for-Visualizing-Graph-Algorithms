@@ -227,7 +227,7 @@ public class AlgorithmIntegrationTests
 
         while (run.EventsFrom(0).Count < 5)
         {
-            await Task.Delay(5);
+            await Task.Delay(5, TestContext.Current.CancellationToken);
         }
         Assert.False(run.IsComplete);
 

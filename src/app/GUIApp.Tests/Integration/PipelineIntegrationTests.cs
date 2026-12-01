@@ -65,7 +65,7 @@ public class PipelineIntegrationTests
         while (playback.Position < 2)
         {
             playback.Tick(1 / 60.0);
-            await Task.Delay(1);
+            await Task.Delay(1, TestContext.Current.CancellationToken);
         }
         Assert.False(run.IsComplete);
         Assert.True(playback.IsPlaying);

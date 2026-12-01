@@ -1,4 +1,4 @@
-﻿using System.Numerics;
+using System.Numerics;
 using AVGA.GraphVisControlLibrary;
 using GUIApp.Models;
 
