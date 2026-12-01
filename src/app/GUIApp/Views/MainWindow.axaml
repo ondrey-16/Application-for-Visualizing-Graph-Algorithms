@@ -15,7 +15,7 @@
         <vm:MainViewModel />
     </Design.DataContext>
 
-    <TextBox Text="{Binding Greeting}"
+    <TextBox Text="Algorytmy grafowe - wizualizacja"
              HorizontalAlignment="Center"
              VerticalAlignment="Center" />
 
