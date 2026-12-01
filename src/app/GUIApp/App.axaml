@@ -2,8 +2,8 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              x:Class="GUIApp.App"
              xmlns:local="using:GUIApp"
-             RequestedThemeVariant="Default">
-             <!-- "Default" ThemeVariant follows system theme variant. "Dark" or "Light" are other available options. -->
+             RequestedThemeVariant="Dark">
+             <!-- Ciemny motyw pasuje do kolorów rysunku (Rendering/VisualTheme.cs). -->
 
     <Application.DataTemplates>
         <local:ViewLocator />

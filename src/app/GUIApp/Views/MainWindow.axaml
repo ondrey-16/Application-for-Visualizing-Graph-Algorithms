@@ -1,22 +1,162 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:vm="using:GUIApp.ViewModels"
+        xmlns:views="using:GUIApp.Views"
+        xmlns:models="using:GUIApp.Models"
+        xmlns:algorithms="using:GUIApp.Algorithms"
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-        mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
+        mc:Ignorable="d" d:DesignWidth="1280" d:DesignHeight="820"
         x:Class="GUIApp.Views.MainWindow"
         x:DataType="vm:MainViewModel"
         Icon="/Assets/avalonia-logo.ico"
-        Title="GUIApp">
+        Title="Algorytmy grafowe - wizualizacja"
+        Width="1280" Height="820" MinWidth="900" MinHeight="600">
 
-    <Design.DataContext>
-        <!-- This only sets the DataContext for the previewer in an IDE,
-             to set the actual DataContext for runtime, set the DataContext property in code (look at App.axaml.cs) -->
-        <vm:MainViewModel />
-    </Design.DataContext>
+    <Window.Resources>
+        <StreamGeometry x:Key="PlayIcon">M0,0 L10,6 L0,12 Z</StreamGeometry>
+        <StreamGeometry x:Key="PauseIcon">M0,0 H3.5 V12 H0 Z M6.5,0 H10 V12 H6.5 Z</StreamGeometry>
+        <StreamGeometry x:Key="StepForwardIcon">M0,0 L7,6 L0,12 Z M8,0 H10 V12 H8 Z</StreamGeometry>
+        <StreamGeometry x:Key="StepBackIcon">M10,0 L3,6 L10,12 Z M0,0 H2 V12 H0 Z</StreamGeometry>
+        <StreamGeometry x:Key="EndIcon">M0,0 L5,6 L0,12 Z M5,0 L10,6 L5,12 Z M10,0 H12 V12 H10 Z</StreamGeometry>
+        <StreamGeometry x:Key="StartIcon">M12,0 L7,6 L12,12 Z M7,0 L2,6 L7,12 Z M0,0 H2 V12 H0 Z</StreamGeometry>
+    </Window.Resources>
 
-    <TextBox Text="Algorytmy grafowe - wizualizacja"
-             HorizontalAlignment="Center"
-             VerticalAlignment="Center" />
+    <Window.KeyBindings>
+        <KeyBinding Gesture="Space" Command="{Binding TogglePlayCommand}" />
+        <KeyBinding Gesture="Right" Command="{Binding StepForwardCommand}" />
+        <KeyBinding Gesture="Left" Command="{Binding StepBackCommand}" />
+        <KeyBinding Gesture="Home" Command="{Binding GoToStartCommand}" />
+        <KeyBinding Gesture="End" Command="{Binding GoToEndCommand}" />
+    </Window.KeyBindings>
 
+    <Window.Styles>
+        <Style Selector="TextBlock.header">
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Opacity" Value="0.6" />
+            <Setter Property="Margin" Value="0,10,0,0" />
+        </Style>
+        <Style Selector="Button.icon">
+            <Setter Property="Width" Value="38" />
+            <Setter Property="Height" Value="34" />
+            <Setter Property="Padding" Value="0" />
+            <Setter Property="HorizontalContentAlignment" Value="Center" />
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+        </Style>
+        <Style Selector="Button.icon PathIcon">
+            <Setter Property="Width" Value="12" />
+            <Setter Property="Height" Value="12" />
+        </Style>
+    </Window.Styles>
+
+    <Grid ColumnDefinitions="320,*">
+
+        <!-- ===== Konfiguracja: graf, algorytm, wynik ===== -->
+        <Border Background="#1D2027" BorderBrush="#2A2E37" BorderThickness="0,0,1,0">
+            <ScrollViewer>
+                <StackPanel Margin="16" Spacing="8">
+
+                    <TextBlock Classes="header" Text="GRAF" />
+                    <ComboBox ItemsSource="{Binding Graphs}" SelectedItem="{Binding SelectedGraph}"
+                              HorizontalAlignment="Stretch">
+                        <ComboBox.ItemTemplate>
+                            <DataTemplate x:DataType="models:GraphDefinition">
+                                <TextBlock Text="{Binding Name}" />
+                            </DataTemplate>
+                        </ComboBox.ItemTemplate>
+                    </ComboBox>
+                    <TextBlock Text="{Binding GraphInfo}" FontSize="12" Opacity="0.6" />
+                    <Grid ColumnDefinitions="*,8,*">
+                        <Button Content="Wczytaj z pliku…" Command="{Binding OpenFileCommand}"
+                                HorizontalAlignment="Stretch" />
+                        <Button Grid.Column="2" Content="Rozmieść ponownie" Command="{Binding RelayoutCommand}"
+                                HorizontalAlignment="Stretch" />
+                    </Grid>
+                    <CheckBox Content="Graf skierowany" IsChecked="{Binding IsDirected}" />
+
+                    <TextBlock Classes="header" Text="ALGORYTM" />
+                    <ComboBox ItemsSource="{Binding Algorithms}" SelectedItem="{Binding SelectedAlgorithm}"
+                              HorizontalAlignment="Stretch">
+                        <ComboBox.ItemTemplate>
+                            <DataTemplate x:DataType="algorithms:IGraphAlgorithm">
+                                <TextBlock Text="{Binding Name}" />
+                            </DataTemplate>
+                        </ComboBox.ItemTemplate>
+                    </ComboBox>
+                    <ItemsControl ItemsSource="{Binding Parameters}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="vm:ParameterViewModel">
+                                <Grid ColumnDefinitions="*,130" Margin="0,4,0,0">
+                                    <TextBlock Text="{Binding Label}" VerticalAlignment="Center" />
+                                    <NumericUpDown Grid.Column="1" Value="{Binding Value}" Minimum="0"
+                                                   Maximum="{Binding Maximum}" Increment="1" FormatString="0" />
+                                </Grid>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <Button Classes="accent" Content="Uruchom" Command="{Binding RunCommand}"
+                            IsEnabled="{Binding !IsBusy}"
+                            HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" />
+                    <ProgressBar IsIndeterminate="True" IsVisible="{Binding IsBusy}" />
+                    <TextBlock Text="{Binding Message}" Foreground="#F59E0B" TextWrapping="Wrap"
+                               IsVisible="{Binding Message, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+
+                    <TextBlock Classes="header" Text="WYNIK" />
+                    <TextBlock Text="{Binding OutcomeText}" TextWrapping="Wrap" />
+                </StackPanel>
+            </ScrollViewer>
+        </Border>
+
+        <!-- ===== Okno wizualizacji ===== -->
+        <Grid Grid.Column="1" RowDefinitions="*,Auto">
+            <views:GraphView Session="{Binding Session}" />
+
+            <Border Margin="16" Padding="10,6" CornerRadius="6" Background="#CC1D2027"
+                    HorizontalAlignment="Left" VerticalAlignment="Top"
+                    IsHitTestVisible="False" IsVisible="{Binding HasPlayback}">
+                <TextBlock Text="{Binding CurrentStepText}" Foreground="#E6E8EE" />
+            </Border>
+
+            <Border Grid.Row="1" Background="#1D2027" BorderBrush="#2A2E37" BorderThickness="0,1,0,0" Padding="12,8">
+                <Grid ColumnDefinitions="Auto,*,Auto,Auto" IsEnabled="{Binding HasPlayback}">
+                    <StackPanel Orientation="Horizontal" Spacing="4">
+                        <Button Classes="icon" Command="{Binding GoToStartCommand}" ToolTip.Tip="Początek (Home)">
+                            <PathIcon Data="{StaticResource StartIcon}" />
+                        </Button>
+                        <Button Classes="icon" Command="{Binding StepBackCommand}" ToolTip.Tip="Poprzedni krok (←)">
+                            <PathIcon Data="{StaticResource StepBackIcon}" />
+                        </Button>
+                        <Button Classes="icon accent" Command="{Binding TogglePlayCommand}"
+                                ToolTip.Tip="Start / pauza (spacja)">
+                            <Panel>
+                                <PathIcon Data="{StaticResource PlayIcon}" IsVisible="{Binding !IsPlaying}" />
+                                <PathIcon Data="{StaticResource PauseIcon}" IsVisible="{Binding IsPlaying}" />
+                            </Panel>
+                        </Button>
+                        <Button Classes="icon" Command="{Binding StepForwardCommand}" ToolTip.Tip="Następny krok (→)">
+                            <PathIcon Data="{StaticResource StepForwardIcon}" />
+                        </Button>
+                        <Button Classes="icon" Command="{Binding GoToEndCommand}" ToolTip.Tip="Stan końcowy (End)">
+                            <PathIcon Data="{StaticResource EndIcon}" />
+                        </Button>
+                    </StackPanel>
+
+                    <Slider Grid.Column="1" Margin="16,0" VerticalAlignment="Center"
+                            Minimum="0" Maximum="{Binding StepCount}" Value="{Binding Position}"
+                            TickFrequency="1" IsSnapToTickEnabled="True" />
+
+                    <TextBlock Grid.Column="2" Text="{Binding StepText}" VerticalAlignment="Center" MinWidth="120" />
+
+                    <StackPanel Grid.Column="3" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                        <TextBlock Text="Tempo" VerticalAlignment="Center" Opacity="0.6" />
+                        <Slider Width="140" Minimum="0.5" Maximum="30" Value="{Binding Speed}"
+                                VerticalAlignment="Center" />
+                        <TextBlock Text="{Binding Speed, StringFormat={}{0:0.#} kr/s}" MinWidth="60"
+                                   VerticalAlignment="Center" />
+                    </StackPanel>
+                </Grid>
+            </Border>
+        </Grid>
+    </Grid>
 </Window>
