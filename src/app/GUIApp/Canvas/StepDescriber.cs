@@ -24,4 +24,8 @@ public sealed class StepDescriber : IGraphVisualizer
     public void VisitVertex(int v) => _text = $"Odwiedzono wierzchołek {v}";
 
     public void TraverseEdge(int u, int v) => _text = $"Przejście krawędzią {u} → {v}";
+
+    public void MarkPath(IReadOnlyList<int> vertices) => _text = vertices.Count == 0
+        ? "Usunięto zaznaczenie ścieżki"
+        : $"Ścieżka: {string.Join(" → ", vertices)}";
 }

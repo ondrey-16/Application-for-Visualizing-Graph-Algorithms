@@ -21,14 +21,14 @@ public sealed record RunOutcome(RunStatus Status, string Message, IReadOnlyList<
 /// </summary>
 public sealed class AlgorithmRunner(TimeSpan timeout, int maxEvents = 200_000)
 {
-    public AlgorithmRun Start(IGraphAlgorithm algorithm, GraphDefinition definition, IReadOnlyDictionary<string, int> arguments) =>
-        new(algorithm, definition, arguments, timeout, maxEvents);
+    public AlgorithmRun Start(GraphAlgorithm algorithm, GraphSource graph, IReadOnlyDictionary<string, int> arguments) =>
+        new(algorithm, graph, arguments, timeout, maxEvents);
 }
 
 /// <summary>
 /// Przebieg algorytmu w tle. Kroki są dostępne od razu, w trakcie działania (<see cref="IStepSource"/>),
 /// więc wizualizacja biegnie równolegle z algorytmem. <see cref="Completion"/> nigdy nie kończy się wyjątkiem:
-/// błąd algorytmu, przekroczenie czasu i anulowanie stają się wynikiem, a zarejestrowane kroki zostają.
+/// błąd algorytmu, przekroczenie czasu i przerwanie stają się wynikiem, a zarejestrowane kroki zostają.
 /// </summary>
 public sealed class AlgorithmRun : IStepSource
 {
@@ -36,15 +36,15 @@ public sealed class AlgorithmRun : IStepSource
     private readonly GraphEventRecorder? _recorder;
     private volatile bool _cancelledByUser;
 
-    internal AlgorithmRun(IGraphAlgorithm algorithm, GraphDefinition definition,
+    internal AlgorithmRun(GraphAlgorithm algorithm, GraphSource source,
         IReadOnlyDictionary<string, int> arguments, TimeSpan timeout, int maxEvents)
     {
         _cancellation = new CancellationTokenSource(timeout);
         try
         {
-            var graph = GraphFactory.Create(definition);
+            var graph = source.Create();
             _recorder = new GraphEventRecorder(graph, maxEvents, _cancellation.Token);
-            Completion = RunAsync(algorithm, graph, definition, arguments, timeout);
+            Completion = RunAsync(algorithm, graph, source, arguments, timeout);
         }
         catch (Exception e)
         {
@@ -71,13 +71,13 @@ public sealed class AlgorithmRun : IStepSource
     /// Po anulowaniu nie czekamy na wątek algorytmu: rejestrator zostaje podpięty i najbliższe zgłoszone zdarzenie
     /// przerwie algorytm wyjątkiem, który nie wychodzi poza ten przebieg.
     /// </remarks>
-    private async Task<RunOutcome> RunAsync(IGraphAlgorithm algorithm, IVisualGraph graph, GraphDefinition definition,
+    private async Task<RunOutcome> RunAsync(GraphAlgorithm algorithm, IVisualGraph graph, GraphSource source,
         IReadOnlyDictionary<string, int> arguments, TimeSpan timeout)
     {
         try
         {
             string message = await Task.Run(() => algorithm.Run(graph, arguments)).WaitAsync(_cancellation.Token);
-            TimeSpan elapsed = await MeasureAsync(algorithm, definition, arguments, timeout);
+            TimeSpan elapsed = await MeasureAsync(algorithm, source, arguments, timeout);
             return Outcome(RunStatus.Completed, message, elapsed);
         }
         catch (OperationCanceledException) when (_cancelledByUser)
@@ -100,10 +100,10 @@ public sealed class AlgorithmRun : IStepSource
     /// <summary>
     /// Mierzy osobny przebieg z wyłączonymi zdarzeniami (<see cref="IVisualGraph.Stop"/>), czyli bez narzutu wizualizacji.
     /// </summary>
-    private static async Task<TimeSpan> MeasureAsync(IGraphAlgorithm algorithm, GraphDefinition definition,
+    private static async Task<TimeSpan> MeasureAsync(GraphAlgorithm algorithm, GraphSource source,
         IReadOnlyDictionary<string, int> arguments, TimeSpan timeout)
     {
-        var graph = GraphFactory.Create(definition);
+        var graph = source.Create();
         graph.Stop();
 
         return await Task.Run(() =>

@@ -2,6 +2,8 @@ namespace AVGA.GraphVisControlLibrary;
 
 public interface IGraphEvent
 {
+    public void Execute();
+
     /// <summary>
     /// Applies the event to a visualization (double dispatch: the event selects the visualizer operation).
     /// </summary>

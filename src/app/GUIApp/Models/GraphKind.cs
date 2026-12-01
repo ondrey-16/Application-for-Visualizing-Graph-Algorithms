@@ -1,7 +1,7 @@
 namespace GUIApp.Models;
 
 /// <summary>
-/// Rodzaj grafu - odpowiada rodzinie klas biblioteki (wersja ważona lub nieważona wynika z danych).
+/// Rodzaj grafu wczytywanego z pliku - wskazuje klasę biblioteki (wersję ważoną wybiera liczba kolumn pliku).
 /// </summary>
 public enum GraphKind
 {
@@ -11,7 +11,7 @@ public enum GraphKind
     /// <summary><c>DirectedGraph</c> / <c>DirectedGraph&lt;double&gt;</c></summary>
     Directed,
 
-    /// <summary><c>Network&lt;double&gt;</c> - wagi są przepustowościami.</summary>
+    /// <summary><c>Network&lt;double&gt;</c> - trzecia kolumna to przepustowość.</summary>
     FlowNetwork,
 
     /// <summary><c>CostNetwork&lt;double, double&gt;</c> - przepustowość i koszt.</summary>
@@ -30,6 +30,4 @@ public sealed record GraphKindOption(GraphKind Kind, string Name)
         new(GraphKind.FlowNetwork, "Sieć przepływowa"),
         new(GraphKind.CostNetwork, "Sieć przepływowa z kosztami"),
     ];
-
-    public static GraphKindOption Of(GraphKind kind) => All.First(option => option.Kind == kind);
 }

@@ -18,6 +18,11 @@ public interface IVisualGraph : IGraphMethods, IGraphWithEvent
     public void TraverseEdge(int u, int v);
 
     /// <summary>
+    /// Reports a path to mark (e.g. an algorithm's result); an empty path clears the mark.
+    /// </summary>
+    public void MarkPath(IEnumerable<int> vertices);
+
+    /// <summary>
     /// Turns event reporting on.
     /// </summary>
     public void Start();

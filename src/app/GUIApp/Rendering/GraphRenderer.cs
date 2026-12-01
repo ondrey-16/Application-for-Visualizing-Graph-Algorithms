@@ -1,17 +1,16 @@
 using System.Globalization;
-using GUIApp.Models;
 using GUIApp.Visualization;
 using SkiaSharp;
 
 namespace GUIApp.Rendering;
 
 /// <summary>
-/// Rysowanie rysunku grafu na płótnie Skia. Nie zna Avalonii ani algorytmów: odczytuje stan obiektów
-/// (pozycje, Fill, Progress, Emphasis) i zamienia go na piksele.
+/// Rysuje klatkę rysunku na płótnie Skia. Nie zna Avalonii ani algorytmów: oznaczenia elementów zamienia na style
+/// motywu i miesza je według postępu przejścia.
 /// </summary>
 public sealed class GraphRenderer(VisualTheme theme)
 {
-    public void Render(SKCanvas canvas, CanvasManager graph, Viewport viewport, SKRect bounds)
+    public void Render(SKCanvas canvas, CanvasFrame frame, Viewport viewport, SKRect bounds)
     {
         using var stroke = new SKPaint { IsAntialias = true, Style = SKPaintStyle.Stroke, StrokeCap = SKStrokeCap.Round };
         using var fill = new SKPaint { IsAntialias = true, Style = SKPaintStyle.Fill };
@@ -20,58 +19,68 @@ public sealed class GraphRenderer(VisualTheme theme)
         fill.Color = theme.Background;
         canvas.DrawRect(bounds, fill);
 
-        lock (graph.SyncRoot)
+        foreach (var edge in frame.Edges)
         {
-            foreach (var edge in graph.Edges)
-            {
-                DrawEdge(canvas, graph, edge, viewport, stroke, fill);
-            }
+            DrawEdge(canvas, frame, edge, viewport, stroke, fill);
+        }
 
-            font.Size = Math.Max(10, viewport.VertexRadius * 0.55f);
-            foreach (var edge in graph.Edges)
-            {
-                DrawWeight(canvas, graph, edge, viewport, fill, font);
-            }
+        font.Size = Math.Max(10, viewport.VertexRadius * 0.55f);
+        foreach (var edge in frame.Edges)
+        {
+            DrawLabel(canvas, frame, edge, viewport, fill, font);
+        }
 
-            font.Size = Math.Max(9, viewport.VertexRadius * 0.8f);
-            foreach (var vertex in graph.Vertices)
-            {
-                DrawVertex(canvas, vertex, viewport, stroke, fill, font);
-            }
+        font.Size = Math.Max(9, viewport.VertexRadius * 0.8f);
+        foreach (var vertex in frame.Vertices)
+        {
+            DrawVertex(canvas, vertex, viewport, stroke, fill, font);
         }
     }
 
-    private void DrawEdge(SKCanvas canvas, CanvasManager graph, Edge edge, Viewport viewport, SKPaint stroke, SKPaint fill)
+    /// <summary>
+    /// Zyskane oznaczenie "rozlewa się" wzdłuż krawędzi od strony przejścia; utracone - płynnie wygasa.
+    /// </summary>
+    private void DrawEdge(SKCanvas canvas, CanvasFrame frame, EdgeFrame edge, Viewport viewport, SKPaint stroke, SKPaint fill)
     {
-        SKColor color = Mix(theme.Accent, theme.Highlight, edge.Emphasis);
-        SKPoint source = viewport.ToScreen(graph.Vertices[edge.Source].Position);
-        SKPoint target = viewport.ToScreen(graph.Vertices[edge.Target].Position);
+        SKPoint source = viewport.ToScreen(frame.Vertices[edge.Source].Position);
+        SKPoint target = viewport.ToScreen(frame.Vertices[edge.Target].Position);
         SKPoint direction = Normalize(target - source);
-
-        if (graph.Graph.Directed)
+        if (frame.Directed)
         {
             target -= Scale(direction, viewport.VertexRadius + 2); // grot dotyka brzegu koła
         }
 
-        stroke.Color = theme.Edge;
-        stroke.StrokeWidth = theme.EdgeWidth;
-        canvas.DrawLine(source, target, stroke);
+        ElementStyle before = theme.EdgeStyle(edge.From);
+        ElementStyle after = theme.EdgeStyle(edge.To);
+        bool sweep = (edge.To & ~edge.From) != Mark.None;
+        ElementStyle tip;
 
-        if (edge.Progress > 0)
+        if (sweep)
         {
-            stroke.Color = color;
-            stroke.StrokeWidth = Lerp(theme.EdgeWidth, theme.ActiveEdgeWidth, edge.Emphasis);
-            canvas.DrawLine(source, source + Scale(target - source, edge.Progress), stroke);
+            DrawLine(canvas, source, target, before, stroke);
+            DrawLine(canvas, source, source + Scale(target - source, edge.Progress), after, stroke);
+            tip = edge.Progress >= 1 ? after : before;
+        }
+        else
+        {
+            tip = ElementStyle.Mix(before, after, edge.Progress);
+            DrawLine(canvas, source, target, tip, stroke);
         }
 
-        if (graph.Graph.Directed)
+        if (frame.Directed)
         {
-            fill.Color = edge.Progress >= 1 ? color : theme.Edge;
-            DrawArrowHead(canvas, target, direction, viewport.VertexRadius * 0.55f, fill);
+            DrawArrowHead(canvas, target, direction, viewport.VertexRadius * 0.55f, tip.Color, fill);
         }
     }
 
-    private static void DrawArrowHead(SKCanvas canvas, SKPoint tip, SKPoint direction, float size, SKPaint fill)
+    private static void DrawLine(SKCanvas canvas, SKPoint from, SKPoint to, ElementStyle style, SKPaint stroke)
+    {
+        stroke.Color = style.Color;
+        stroke.StrokeWidth = style.Size;
+        canvas.DrawLine(from, to, stroke);
+    }
+
+    private static void DrawArrowHead(SKCanvas canvas, SKPoint tip, SKPoint direction, float size, SKColor color, SKPaint fill)
     {
         var normal = new SKPoint(-direction.Y, direction.X);
         SKPoint back = tip - Scale(direction, size);
@@ -80,50 +89,48 @@ public sealed class GraphRenderer(VisualTheme theme)
         path.LineTo(back + Scale(normal, size * 0.5f));
         path.LineTo(back - Scale(normal, size * 0.5f));
         path.Close();
+        fill.Color = color;
         canvas.DrawPath(path, fill);
     }
 
-    private void DrawWeight(SKCanvas canvas, CanvasManager graph, Edge edge, Viewport viewport, SKPaint fill, SKFont font)
+    private void DrawLabel(SKCanvas canvas, CanvasFrame frame, EdgeFrame edge, Viewport viewport, SKPaint fill, SKFont font)
     {
-        if (edge.Definition.Weight is not double weight)
+        if (edge.Label is not string text)
         {
             return;
         }
 
-        string text = graph.Graph.Kind == GraphKind.CostNetwork && edge.Definition.Cost is double cost
-            ? $"{Format(weight)} / {Format(cost)}"
-            : Format(weight);
-        SKPoint a = viewport.ToScreen(graph.Vertices[edge.From].Position);
-        SKPoint b = viewport.ToScreen(graph.Vertices[edge.To].Position);
+        SKPoint a = viewport.ToScreen(frame.Vertices[edge.Source].Position);
+        SKPoint b = viewport.ToScreen(frame.Vertices[edge.Target].Position);
         var middle = new SKPoint((a.X + b.X) / 2, (a.Y + b.Y) / 2);
-
         float halfWidth = font.MeasureText(text) / 2 + 4;
         float halfHeight = font.Size * 0.7f;
+
         fill.Color = theme.Background.WithAlpha(220);
         canvas.DrawRoundRect(middle.X - halfWidth, middle.Y - halfHeight, 2 * halfWidth, 2 * halfHeight, 4, 4, fill);
         fill.Color = theme.WeightLabel;
         DrawCentered(canvas, text, middle, font, fill);
     }
 
-    private void DrawVertex(SKCanvas canvas, Vertex vertex, Viewport viewport, SKPaint stroke, SKPaint fill, SKFont font)
+    private void DrawVertex(SKCanvas canvas, VertexFrame vertex, Viewport viewport, SKPaint stroke, SKPaint fill, SKFont font)
     {
+        ElementStyle style = ElementStyle.Mix(theme.VertexStyle(vertex.From), theme.VertexStyle(vertex.To), vertex.Progress);
         SKPoint center = viewport.ToScreen(vertex.Position);
-        float radius = viewport.VertexRadius * Lerp(1, theme.ActiveVertexScale, vertex.Emphasis);
+        float radius = viewport.VertexRadius * style.Size;
 
-        if (vertex.Emphasis > 0.01f)
+        if (style.Glow > 0.01f)
         {
-            using var glow = SKMaskFilter.CreateBlur(SKBlurStyle.Normal, radius * 0.5f);
-            fill.MaskFilter = glow;
-            fill.Color = theme.Highlight.WithAlpha((byte)(140 * vertex.Emphasis));
-            canvas.DrawCircle(center, radius * 1.25f, fill);
+            using var blur = SKMaskFilter.CreateBlur(SKBlurStyle.Normal, radius * 0.5f);
+            fill.MaskFilter = blur;
+            fill.Color = style.Color.WithAlpha((byte)(140 * style.Glow));
+            canvas.DrawCircle(center, radius * 1.3f, fill);
             fill.MaskFilter = null;
         }
 
-        fill.Color = Mix(Mix(theme.VertexFill, theme.Accent, vertex.Fill), theme.Highlight, vertex.Emphasis * 0.5f);
+        fill.Color = style.Color;
         canvas.DrawCircle(center, radius, fill);
-
-        stroke.Color = Mix(theme.VertexStroke, theme.Highlight, Math.Max(vertex.Fill * 0.6f, vertex.Emphasis));
-        stroke.StrokeWidth = Lerp(1.5f, 3f, vertex.Emphasis);
+        stroke.Color = ElementStyle.Mix(style, new ElementStyle(theme.Label, 0, 0), 0.35f).Color;
+        stroke.StrokeWidth = 1.5f;
         canvas.DrawCircle(center, radius, stroke);
 
         if (viewport.VertexRadius >= 8) // przy bardzo gęstych grafach etykiety tylko zaśmiecają rysunek
@@ -135,16 +142,6 @@ public sealed class GraphRenderer(VisualTheme theme)
 
     private static void DrawCentered(SKCanvas canvas, string text, SKPoint center, SKFont font, SKPaint paint) =>
         canvas.DrawText(text, center.X - font.MeasureText(text) / 2, center.Y + font.Size * 0.35f, font, paint);
-
-    private static string Format(double value) => value.ToString("0.##", CultureInfo.InvariantCulture);
-
-    private static float Lerp(float a, float b, float t) => a + (b - a) * t;
-
-    private static SKColor Mix(SKColor a, SKColor b, float t) => new(
-        (byte)Lerp(a.Red, b.Red, t),
-        (byte)Lerp(a.Green, b.Green, t),
-        (byte)Lerp(a.Blue, b.Blue, t),
-        (byte)Lerp(a.Alpha, b.Alpha, t));
 
     private static SKPoint Scale(SKPoint p, float s) => new(p.X * s, p.Y * s);
 

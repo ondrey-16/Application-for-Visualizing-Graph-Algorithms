@@ -1,27 +1,44 @@
 # GUIApp – aplikacja wizualizacji algorytmów grafowych
 
-Przepływ: **graf** (przykład lub plik .txt) → `GraphFactory` → graf biblioteki (`Graph`, `DirectedGraph`, wersje `<double>`,
-`Network<double>`, `CostNetwork<double, double>`) → algorytm w tle zgłasza zdarzenia → `GraphEventRecorder`
-→ co klatkę nowe kroki trafiają do `Timeline` → `Playback` → `CanvasManager` → `GraphRenderer` (SkiaSharp).
-Wizualizacja biegnie **równolegle** z algorytmem; błąd, przekroczenie czasu lub przerwanie kończy przebieg komunikatem,
-a zarejestrowane kroki zostają do odtworzenia.
+Aplikacja jest cienką warstwą nad `GraphVisControlLibrary`: grafy to klasy biblioteki, pliki czytają konstruktory
+biblioteki, algorytmy to algorytmy biblioteki, a kroki to jej zdarzenia (`IGraphEvent`) zbierane przez `GraphEventRecorder`.
+
+```
+GraphSource ──Create()──► graf biblioteki (IVisualGraph) ──► algorytm w tle (AlgorithmRun)
+                                   │                                  │ zdarzenia
+                                   ▼                                  ▼
+                          ViewPlanner (SMACOF)               Playback ◄── Timeline (snapshoty)
+                                   │                                  │ Apply(IGraphVisualizer)
+                                   └──────────► CanvasManager ◄───────┘
+                                                (Vertex, Edge: oznaczenia Mark)
+                                                      │ CaptureFrame()
+                                                      ▼
+                                       GraphView → GraphRenderer (SkiaSharp) + VisualTheme
+```
 
 | Folder | Odpowiedzialność |
 |---|---|
-| `Models/` | `GraphDefinition` + `GraphKind`, parser plików, przykłady, `GraphFactory` (jedyny styk z konstrukcją grafów biblioteki) |
-| `Algorithms/` | adaptery algorytmów biblioteki (`IGraphAlgorithm`, `GraphAlgorithm<TGraph>`), `ResultPresenter` (pokazanie wyniku algorytmów bez kroków), `AlgorithmCatalog`, `AlgorithmRun` (wątek w tle, limit czasu, przerwanie, pomiar bez wizualizacji) |
-| `Canvas/` | model rysunku: `Vertex`, `Edge`, `CanvasManager` (`IGraphVisualizer`), `ViewPlanner` (SMACOF), `Timeline` (snapshoty, rośnie na żywo), `Playback`, `VisualizationSession`, `IStepSource` |
-| `Rendering/` | czyste rysowanie Skia: `GraphRenderer`, `Viewport` ([0,1]² → piksele), `VisualTheme` (kolory), `GraphDrawOperation` (most Avalonia ↔ Skia) |
-| `Views/`, `ViewModels/`, `Services/` | GUI w MVVM; `GraphView` – pętla animacji i przeciąganie wierzchołków |
+| `Models/` | `GraphSource` (przepis na graf biblioteki), `GraphFile` (wczytanie konstruktorami biblioteki), `ExampleGraphs`, `LibraryGraphs` (jedyne miejsce rozróżniające klasy grafów) |
+| `Algorithms/` | `GraphAlgorithm` (rekord: nazwa, parametry, wywołanie), `AlgorithmCatalog`, `LibrarySearch`, `AlgorithmRun` (wątek w tle, limit czasu, przerwanie, pomiar bez wizualizacji) |
+| `Canvas/` | model rysunku: `Vertex`, `Edge` (tylko stan), `CanvasManager` (`IGraphVisualizer`), `Timeline`, `Playback`, `ViewPlanner`, `StepDescriber` |
+| `Rendering/` | `VisualTheme` (oznaczenie → styl), `GraphRenderer`, `Viewport`, `GraphDrawOperation` (most Avalonia ↔ Skia) |
+| `Views/`, `ViewModels/`, `Services/` | GUI w MVVM; ViewModel nie zależy od Avalonii (testowalny) |
 
 ## Rozbudowa
 
-- **Nowy algorytm:** klasa `IGraphAlgorithm` (lub `GraphAlgorithm<TGraph>` dla jednego typu grafu) + wpis w `AlgorithmCatalog`.
-  Lista w GUI sama pokaże go tylko dla obsługiwanych typów grafów.
-- **Wynik algorytmu bez kroków na rysunku:** `ResultPresenter` (ścieżka, cykl, przepływ) zgłasza zdarzenia przez `IVisualGraph`.
-- **Nowe zdarzenie wizualizacji:** metoda w `IGraphVisualizer` i rekord `IGraphEvent` (biblioteka), metoda emitująca w `GraphBase`;
-  kompilator wskaże `CanvasManager` (zmiana stanu) i `StepDescriber` (opis kroku). Nowy wygląd: `ElementState` / `VisualTheme`.
-- **Nowy rodzaj grafu:** wartość w `GraphKind` + gałąź w `GraphFactory.Create`.
-- **Kolory i proporcje:** `Rendering/VisualTheme.cs`. **Układ początkowy:** `Canvas/ViewPlanner.cs`.
+- **Nowe zdarzenie / obserwowana rzecz** (np. kolejka, odległości):
+  1. biblioteka: metoda w `IGraphVisualizer`, rekord `IGraphEvent` z `Apply`, metoda emitująca w `GraphBase` (+ `IVisualGraph`);
+  2. aplikacja: kompilator wskaże `CanvasManager` (ustawienie oznaczenia, np. nowa flaga w `Mark`) i `StepDescriber` (opis);
+  3. wygląd: kolor i gałąź w `VisualTheme.VertexStyle` / `EdgeStyle` (kolejność gałęzi = priorytet).
+- **Nowy algorytm** (z biblioteki, gdy zgłasza zdarzenia): wpis w `AlgorithmCatalog`.
+- **Nowy rodzaj grafu z pliku:** wartość w `GraphKind` + gałąź w `GraphFile.Create`.
 
-Testy: `app/GUIApp.Tests` (jednostkowe rdzenia rysunku i odtwarzania na żywo, integracyjne z biblioteką).
+## Testy (`app/GUIApp.Tests`)
+
+| Folder | Co sprawdza |
+|---|---|
+| `Unit/` | rysunek i oznaczenia, oś czasu (zgodność przewijania z odtworzeniem od początku), odtwarzanie na żywo, SMACOF, pliki, motyw |
+| `Integration/` | algorytmy biblioteki → zdarzenia → rysunek (drzewa BFS/DFS, ścieżka, błędy, limity, przerwanie), pełny przepływ plik → rysunek |
+| `Presentation/` | `MainViewModel` z atrapą wyboru pliku |
+| `Rendering/` | rysowanie na rastrze Skia w pamięci (kolory w punktach rysunku) |
+| `Architecture/` | podział na warstwy: biblioteka bez GUI, logika aplikacji bez Avalonii i Skia |

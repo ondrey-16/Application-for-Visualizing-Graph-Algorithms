@@ -5,7 +5,7 @@ namespace GUIApp.Visualization;
 /// <summary>
 /// Przebieg do odtworzenia: zdarzenia biblioteki + snapshoty stanu rysunku co <see cref="KeyframeInterval"/> kroków.
 /// Rośnie w trakcie działania algorytmu (<see cref="Append"/>). Stan po k krokach = najbliższy wcześniejszy snapshot
-/// + co najwyżej KeyframeInterval − 1 zdarzeń.
+/// + co najwyżej KeyframeInterval − 1 zdarzeń, więc przewijanie w obie strony jest szybkie.
 /// </summary>
 public sealed class Timeline
 {
@@ -25,7 +25,12 @@ public sealed class Timeline
     public int Count => _events.Count;
 
     /// <summary>
-    /// Czy przebieg jest zamknięty (algorytm zakończył się i wszystkie kroki zostały dopisane).
+    /// Stan przed pierwszym krokiem.
+    /// </summary>
+    public CanvasSnapshot Initial => _keyframes[0];
+
+    /// <summary>
+    /// Czy przebieg jest zamknięty (źródło nie dostarczy już kroków).
     /// </summary>
     public bool IsComplete { get; private set; }
 

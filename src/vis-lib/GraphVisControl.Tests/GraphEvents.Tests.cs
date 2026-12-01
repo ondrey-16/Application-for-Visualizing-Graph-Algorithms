@@ -7,6 +7,7 @@ public class GraphEventsTests
         public List<string> Calls { get; } = new();
         public void VisitVertex(int v) => Calls.Add($"visit {v}");
         public void TraverseEdge(int u, int v) => Calls.Add($"traverse {u} {v}");
+        public void MarkPath(IReadOnlyList<int> vertices) => Calls.Add($"path {string.Join(" ", vertices)}");
     }
 
     [Fact]
@@ -51,22 +52,41 @@ public class GraphEventsTests
     }
 
     [Fact]
-    public void VertexVisitedEvent_Apply_CallsVisitVertex()
+    public void PathMarkedEvent_StoresCopyOfVertices()
+    {
+        var vertices = new List<int> { 0, 2, 3 };
+
+        var e = new PathMarkedEvent(vertices);
+        vertices.Add(9);
+
+        Assert.Equal([0, 2, 3], e.Vertices);
+    }
+
+    [Fact]
+    public void PathMarkedEvent_WithSameVertices_AreEqualWithEqualHashCodes()
+    {
+        var a = new PathMarkedEvent([1, 2, 3]);
+        var b = new PathMarkedEvent(new List<int> { 1, 2, 3 });
+
+        Assert.Equal(a, b);
+        Assert.Equal(a.GetHashCode(), b.GetHashCode());
+    }
+
+    [Fact]
+    public void PathMarkedEvent_WithDifferentOrder_AreNotEqual()
+    {
+        Assert.NotEqual(new PathMarkedEvent([1, 2, 3]), new PathMarkedEvent([3, 2, 1]));
+    }
+
+    [Fact]
+    public void Apply_DispatchesEachEventToItsVisualizerOperation()
     {
         var visualizer = new FakeVisualizer();
 
         new VertexVisitedEvent(3).Apply(visualizer);
-
-        Assert.Equal(["visit 3"], visualizer.Calls);
-    }
-
-    [Fact]
-    public void EdgeTraversedEvent_Apply_CallsTraverseEdgeInDirection()
-    {
-        var visualizer = new FakeVisualizer();
-
         new EdgeTraversedEvent(4, 1).Apply(visualizer);
+        new PathMarkedEvent([0, 1]).Apply(visualizer);
 
-        Assert.Equal(["traverse 4 1"], visualizer.Calls);
+        Assert.Equal(["visit 3", "traverse 4 1", "path 0 1"], visualizer.Calls);
     }
 }

@@ -10,15 +10,16 @@ namespace GUIApp.Rendering;
 /// <summary>
 /// Most Avalonia ↔ SkiaSharp. Avalonia wywołuje <see cref="Render"/> w wątku renderującym; przez
 /// <see cref="ISkiaSharpApiLeaseFeature"/> dostajemy na chwilę natywne płótno Skia (na GPU, jeśli jest dostępne).
+/// Rysowana jest niezmienna klatka, więc wątek renderujący nie dotyka modelu rysunku.
 /// </summary>
-internal sealed class GraphDrawOperation(Rect bounds, CanvasManager graph, Viewport viewport, GraphRenderer renderer)
+internal sealed class GraphDrawOperation(Rect bounds, CanvasFrame frame, Viewport viewport, GraphRenderer renderer)
     : ICustomDrawOperation
 {
     public Rect Bounds => bounds;
 
     public bool HitTest(Point p) => bounds.Contains(p);
 
-    public bool Equals(ICustomDrawOperation? other) => false; // rysunek jest animowany - zawsze rysuj od nowa
+    public bool Equals(ICustomDrawOperation? other) => false; // każda klatka jest rysowana od nowa
 
     public void Render(ImmediateDrawingContext context)
     {
@@ -33,7 +34,7 @@ internal sealed class GraphDrawOperation(Rect bounds, CanvasManager graph, Viewp
 
         canvas.Save();
         canvas.ClipRect(rect);
-        renderer.Render(canvas, graph, viewport, rect);
+        renderer.Render(canvas, frame, viewport, rect);
         canvas.Restore();
     }
 

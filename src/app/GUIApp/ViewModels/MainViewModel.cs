@@ -12,31 +12,39 @@ namespace GUIApp.ViewModels;
 public partial class MainViewModel : ViewModelBase
 {
     private readonly IFileDialogService _files;
+    private readonly AlgorithmRunner _runner;
     private readonly ViewPlanner _planner = new();
-    private readonly AlgorithmRunner _runner = new(TimeSpan.FromSeconds(10));
-    private GraphKindOption _selectedKind = GraphKindOption.Of(GraphKind.Undirected);
-    private IVisualGraph? _libraryGraph;
-    private int _sessionVersion;
+    private GraphSource? _canvasSource;
+    private IVisualGraph? _canvasGraph;
+    private int _loadVersion;
 
-    public MainViewModel(IFileDialogService files)
+    public MainViewModel(IFileDialogService files, AlgorithmRunner? runner = null)
     {
         _files = files;
+        _runner = runner ?? new AlgorithmRunner(TimeSpan.FromSeconds(10));
+        SelectedAlgorithm = Algorithms[0];
         SelectedGraph = Graphs[0];
     }
 
-    public ObservableCollection<GraphDefinition> Graphs { get; } = new(ExampleGraphs.All);
-    public IReadOnlyList<GraphKindOption> Kinds => GraphKindOption.All;
-    public ObservableCollection<IGraphAlgorithm> AvailableAlgorithms { get; } = new();
+    public ObservableCollection<GraphSource> Graphs { get; } = new(ExampleGraphs.All);
+    public IReadOnlyList<GraphKindOption> FileKinds => GraphKindOption.All;
+    public IReadOnlyList<GraphAlgorithm> Algorithms => AlgorithmCatalog.All;
     public ObservableCollection<ParameterViewModel> Parameters { get; } = new();
 
     [ObservableProperty]
-    public partial GraphDefinition? SelectedGraph { get; set; }
+    public partial GraphSource? SelectedGraph { get; set; }
 
     [ObservableProperty]
-    public partial IGraphAlgorithm? SelectedAlgorithm { get; set; }
+    public partial GraphKindOption FileKind { get; set; } = GraphKindOption.All[0];
 
     [ObservableProperty]
-    public partial VisualizationSession? Session { get; set; }
+    public partial GraphAlgorithm? SelectedAlgorithm { get; set; }
+
+    [ObservableProperty]
+    public partial CanvasManager? Canvas { get; set; }
+
+    [ObservableProperty]
+    public partial Playback? Playback { get; set; }
 
     [ObservableProperty]
     public partial AlgorithmRun? CurrentRun { get; set; }
@@ -54,24 +62,14 @@ public partial class MainViewModel : ViewModelBase
     public partial double Speed { get; set; } = 2;
 
     /// <summary>
-    /// Rodzaj grafu (klasa biblioteki). Zmiana przebudowuje rysunek, zachowując położenia wierzchołków.
+    /// Bieżące przygotowywanie grafu (układ liczony w tle) - pozwala na nie poczekać, np. w testach.
     /// </summary>
-    public GraphKindOption SelectedKind
-    {
-        get => _selectedKind;
-        set
-        {
-            if (value is not null && SetProperty(ref _selectedKind, value))
-            {
-                _ = BuildSessionAsync();
-            }
-        }
-    }
+    public Task Loading { get; private set; } = Task.CompletedTask;
 
     public bool IsRunning => CurrentRun is not null;
 
-    public string GraphInfo => Session?.Canvas.Graph is not GraphDefinition graph || _libraryGraph is null ? "" :
-        $"{GraphFactory.TypeName(_libraryGraph)}: {graph.VertexCount} wierzchołków, {graph.Edges.Count} krawędzi";
+    public string GraphInfo => _canvasGraph is not IVisualGraph graph ? "" :
+        $"{LibraryGraphs.TypeName(graph)}: {graph.VertexCount} wierzchołków, {graph.EdgeCount} krawędzi";
 
     public string OutcomeText => Outcome is null ? "" :
         $"{Outcome.Message}\nZarejestrowane kroki: {Outcome.Events.Count}" +
@@ -86,34 +84,34 @@ public partial class MainViewModel : ViewModelBase
         IsBusy = false;
     }
 
-    // ---------- odtwarzanie (stan pochodny od sesji) ----------
+    // ---------- odtwarzanie ----------
 
-    public bool HasPlayback => Session?.Playback is not null;
-    public bool IsPlaying => Session?.Playback?.IsPlaying ?? false;
-    public int StepCount => Session?.Playback?.Count ?? 0;
+    public bool HasPlayback => Playback is not null;
+    public bool IsPlaying => Playback?.IsPlaying ?? false;
+    public int StepCount => Playback?.Count ?? 0;
     public string StepText => $"Krok {Position:0} / {StepCount}" + (IsRunning ? " …" : "");
-    public string CurrentStepText => StepDescriber.Describe(Session?.Playback?.CurrentEvent);
+    public string CurrentStepText => StepDescriber.Describe(Playback?.CurrentEvent);
 
     public double Position
     {
-        get => Session?.Playback?.Position ?? 0;
-        set => Session?.Playback?.SeekTo((int)Math.Round(value));
+        get => Playback?.Position ?? 0;
+        set => Playback?.SeekTo((int)Math.Round(value));
     }
 
     [RelayCommand]
-    private void TogglePlay() => Session?.Playback?.Toggle();
+    private void TogglePlay() => Playback?.Toggle();
 
     [RelayCommand]
-    private void StepForward() => Session?.Playback?.Step(1);
+    private void StepForward() => Playback?.Step(1);
 
     [RelayCommand]
-    private void StepBack() => Session?.Playback?.Step(-1);
+    private void StepBack() => Playback?.Step(-1);
 
     [RelayCommand]
-    private void GoToStart() => Session?.Playback?.JumpTo(0);
+    private void GoToStart() => Playback?.JumpTo(0);
 
     [RelayCommand]
-    private void GoToEnd() => Session?.Playback?.JumpTo(StepCount);
+    private void GoToEnd() => Playback?.JumpTo(StepCount);
 
     // ---------- graf ----------
 
@@ -126,12 +124,11 @@ public partial class MainViewModel : ViewModelBase
             {
                 return;
             }
-            var graph = GraphFileParser.Parse(file.Name, file.Content, SelectedKind.Kind);
-            GraphFactory.Create(graph); // walidacja zgodności danych z rodzajem grafu
-            Graphs.Add(graph);
-            SelectedGraph = graph;
+            var source = GraphFile.Load(file.Name, file.Content, FileKind.Kind);
+            Graphs.Add(source);
+            SelectedGraph = source;
         }
-        catch (Exception e) when (e is GraphFormatException or IOException or UnauthorizedAccessException)
+        catch (Exception e) when (e is GraphFileException or IOException or UnauthorizedAccessException)
         {
             Message = $"Nie wczytano pliku: {e.Message}";
         }
@@ -140,64 +137,52 @@ public partial class MainViewModel : ViewModelBase
     [RelayCommand]
     private async Task Relayout()
     {
-        if (Session is VisualizationSession session && _libraryGraph is IVisualGraph graph)
+        if (Canvas is CanvasManager canvas && _canvasGraph is IVisualGraph graph)
         {
-            session.Canvas.ApplyLayout(await Task.Run(() => _planner.ArrangeStressMajorization(graph)));
+            canvas.ApplyLayout(await Task.Run(() => _planner.ArrangeStressMajorization(graph)));
         }
     }
 
-    partial void OnSelectedGraphChanged(GraphDefinition? value)
+    partial void OnSelectedGraphChanged(GraphSource? value)
     {
         if (value is not null)
         {
-            SetProperty(ref _selectedKind, GraphKindOption.Of(value.Kind), nameof(SelectedKind));
-            _ = BuildSessionAsync();
+            Loading = LoadAsync(value);
         }
     }
 
     /// <summary>
-    /// Tworzy rysunek bieżącego grafu. Układ SMACOF liczy się w tle, a nowszy wybór unieważnia starszy.
-    /// Dla tej samej struktury (zmiana rodzaju grafu) zachowuje obecne położenia.
+    /// Tworzy graf biblioteki i jego rysunek. Układ SMACOF liczy się w tle, a nowszy wybór unieważnia starszy.
     /// </summary>
-    private async Task BuildSessionAsync()
+    private async Task LoadAsync(GraphSource source)
     {
-        if (SelectedGraph is null)
-        {
-            return;
-        }
-
-        var definition = SelectedGraph with { Kind = SelectedKind.Kind };
-        int version = ++_sessionVersion;
+        int version = ++_loadVersion;
         IsBusy = true;
         try
         {
-            var graph = GraphFactory.Create(definition);
-            var positions = Session is VisualizationSession old && ReferenceEquals(old.Canvas.Graph.Edges, definition.Edges)
-                ? old.Canvas.Positions()
-                : await Task.Run(() => _planner.ArrangeStressMajorization(graph));
-            if (version != _sessionVersion)
+            var (graph, positions) = await Task.Run(() =>
+            {
+                var created = source.Create();
+                return (created, _planner.ArrangeStressMajorization(created));
+            });
+            if (version != _loadVersion)
             {
                 return;
             }
 
-            _libraryGraph = graph;
+            _canvasSource = source;
+            _canvasGraph = graph;
             Outcome = null;
             Message = null;
-            Session = new VisualizationSession(new CanvasManager(definition, positions)) { StepsPerSecond = Speed };
-            UpdateAvailableAlgorithms(graph);
-        }
-        catch (GraphFormatException e)
-        {
-            Message = e.Message;
-            SetProperty(ref _selectedKind, GraphKindOption.Of(Session?.Canvas.Graph.Kind ?? GraphKind.Undirected), nameof(SelectedKind));
+            Canvas = new CanvasManager(graph, positions);
         }
         catch (Exception e)
         {
-            ReportError(e);
+            Message = $"Nie udało się przygotować grafu: {e.Message}";
         }
         finally
         {
-            if (version == _sessionVersion)
+            if (version == _loadVersion)
             {
                 IsBusy = false;
             }
@@ -206,28 +191,16 @@ public partial class MainViewModel : ViewModelBase
 
     // ---------- algorytm ----------
 
-    private void UpdateAvailableAlgorithms(IVisualGraph graph)
-    {
-        var previous = SelectedAlgorithm;
-        AvailableAlgorithms.Clear();
-        foreach (var algorithm in AlgorithmCatalog.All.Where(a => a.Supports(graph)))
-        {
-            AvailableAlgorithms.Add(algorithm);
-        }
-        SelectedAlgorithm = previous is not null && AvailableAlgorithms.Contains(previous) ? previous : AvailableAlgorithms.FirstOrDefault();
-        ResetParameters();
-    }
-
-    partial void OnSelectedAlgorithmChanged(IGraphAlgorithm? value) => ResetParameters();
+    partial void OnSelectedAlgorithmChanged(GraphAlgorithm? value) => ResetParameters();
 
     private void ResetParameters()
     {
         Parameters.Clear();
-        if (SelectedAlgorithm is null || Session is null)
+        if (SelectedAlgorithm is null || Canvas is null)
         {
             return;
         }
-        int vertexCount = Session.Canvas.Graph.VertexCount;
+        int vertexCount = Canvas.Vertices.Count;
         foreach (var parameter in SelectedAlgorithm.Parameters)
         {
             Parameters.Add(new ParameterViewModel(parameter, parameter.DefaultValue(vertexCount), vertexCount - 1));
@@ -240,13 +213,14 @@ public partial class MainViewModel : ViewModelBase
     [RelayCommand]
     private async Task Run()
     {
-        if (IsRunning || Session is not VisualizationSession session || SelectedAlgorithm is not IGraphAlgorithm algorithm)
+        if (IsRunning || IsBusy || Canvas is not CanvasManager canvas || _canvasSource is not GraphSource source
+            || SelectedAlgorithm is not GraphAlgorithm algorithm)
         {
             return;
         }
 
-        int vertexCount = session.Canvas.Graph.VertexCount;
-        if (InvalidParameter(vertexCount) is ParameterViewModel invalid)
+        int vertexCount = canvas.Vertices.Count;
+        if (Parameters.FirstOrDefault(p => !p.IsValid(vertexCount)) is ParameterViewModel invalid)
         {
             Message = $"{invalid.Label}: podaj numer wierzchołka 0–{vertexCount - 1}.";
             return;
@@ -254,10 +228,10 @@ public partial class MainViewModel : ViewModelBase
 
         Message = null;
         Outcome = null;
-        var arguments = Parameters.ToDictionary(p => p.Parameter.Key, p => (int)p.Value!.Value);
-        var run = _runner.Start(algorithm, session.Canvas.Graph, arguments);
+        var run = _runner.Start(algorithm, source, Parameters.ToDictionary(p => p.Parameter.Key, p => p.Vertex));
         CurrentRun = run;
-        session.Start(run);
+        Playback = new Playback(canvas, run) { StepsPerSecond = Speed };
+        Playback.Play();
 
         RunOutcome outcome = await run.Completion; // nie rzuca wyjątków - błąd algorytmu jest wynikiem
         if (CurrentRun == run)
@@ -270,13 +244,18 @@ public partial class MainViewModel : ViewModelBase
     [RelayCommand]
     private void Stop() => CurrentRun?.Cancel();
 
-    private ParameterViewModel? InvalidParameter(int vertexCount) =>
-        Parameters.FirstOrDefault(p => p.Value is not decimal value
-            || value < 0 || value >= vertexCount || value != decimal.Truncate(value));
-
     // ---------- powiązania ----------
 
-    partial void OnSessionChanged(VisualizationSession? oldValue, VisualizationSession? newValue)
+    partial void OnCanvasChanged(CanvasManager? value)
+    {
+        CurrentRun?.Cancel(); // przebieg dotyczył poprzedniego rysunku
+        CurrentRun = null;
+        Playback = null;
+        ResetParameters();
+        OnPropertyChanged(nameof(GraphInfo));
+    }
+
+    partial void OnPlaybackChanged(Playback? oldValue, Playback? newValue)
     {
         if (oldValue is not null)
         {
@@ -286,9 +265,6 @@ public partial class MainViewModel : ViewModelBase
         {
             newValue.Changed += RaisePlaybackChanged;
         }
-        CurrentRun?.Cancel(); // przebieg dotyczył poprzedniego rysunku
-        CurrentRun = null;
-        OnPropertyChanged(nameof(GraphInfo));
         RaisePlaybackChanged();
     }
 
@@ -302,9 +278,9 @@ public partial class MainViewModel : ViewModelBase
 
     partial void OnSpeedChanged(double value)
     {
-        if (Session is not null)
+        if (Playback is not null)
         {
-            Session.StepsPerSecond = value;
+            Playback.StepsPerSecond = value;
         }
     }
 

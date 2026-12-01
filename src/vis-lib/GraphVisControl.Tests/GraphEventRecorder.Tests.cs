@@ -29,8 +29,14 @@ public class GraphEventRecorderTests
 
         graph.VisitVertex(0);
         graph.TraverseEdge(0, 1);
+        graph.MarkPath([0, 1]);
 
-        Assert.Equal([new VertexVisitedEvent(0), new EdgeTraversedEvent(0, 1)], recorder.Events);
+        Assert.Equal(new IGraphEvent[]
+        {
+            new VertexVisitedEvent(0),
+            new EdgeTraversedEvent(0, 1),
+            new PathMarkedEvent([0, 1]),
+        }, recorder.Events);
     }
 
     [Fact]
@@ -61,8 +67,23 @@ public class GraphEventRecorderTests
 
         graph.Stop();
         graph.BFS().SearchFrom(0).ToList();
+        graph.MarkPath([0, 1, 2]);
 
         Assert.Equal(0, recorder.Count);
+    }
+
+    [Fact]
+    public void RestartedGraph_EmitsEventsAgain()
+    {
+        var graph = Path(2);
+        using var recorder = new GraphEventRecorder(graph);
+
+        graph.Stop();
+        graph.VisitVertex(0);
+        graph.Start();
+        graph.VisitVertex(1);
+
+        Assert.Equal([new VertexVisitedEvent(1)], recorder.Events);
     }
 
     [Fact]
@@ -92,6 +113,20 @@ public class GraphEventRecorderTests
     }
 
     [Fact]
+    public void GetEvents_ReturnsEventsFromIndex()
+    {
+        var graph = Path(3);
+        using var recorder = new GraphEventRecorder(graph);
+        graph.VisitVertex(0);
+        graph.VisitVertex(1);
+        graph.VisitVertex(2);
+
+        Assert.Equal([new VertexVisitedEvent(1), new VertexVisitedEvent(2)], recorder.GetEvents(1));
+        Assert.Empty(recorder.GetEvents(3));
+        Assert.Empty(recorder.GetEvents(10));
+    }
+
+    [Fact]
     public void ExceedingEventLimit_StopsAlgorithmAndKeepsRecordedEvents()
     {
         var graph = Path(5);
@@ -116,16 +151,22 @@ public class GraphEventRecorderTests
     }
 
     [Fact]
-    public void GetEvents_ReturnsEventsFromIndex()
+    public async Task ConcurrentReading_WhileAlgorithmRuns_SeesGrowingPrefix()
     {
-        var graph = Path(3);
+        var graph = Path(2000);
         using var recorder = new GraphEventRecorder(graph);
-        graph.VisitVertex(0);
-        graph.VisitVertex(1);
-        graph.VisitVertex(2);
 
-        Assert.Equal([new VertexVisitedEvent(1), new VertexVisitedEvent(2)], recorder.GetEvents(1));
-        Assert.Empty(recorder.GetEvents(3));
+        var search = Task.Run(() => graph.DFS().SearchFrom(0).ToList());
+        int previous = 0;
+        while (!search.IsCompleted)
+        {
+            int count = recorder.GetEvents(0).Count;
+            Assert.True(count >= previous);
+            previous = count;
+        }
+        await search;
+
+        Assert.Equal(recorder.Count, recorder.GetEvents(0).Count);
     }
 
     [Fact]
@@ -141,7 +182,8 @@ public class GraphEventRecorderTests
         {
             using var recorder = new GraphEventRecorder(graph);
             graph.TraverseEdge(0, 1);
-            Assert.Equal([new EdgeTraversedEvent(0, 1)], recorder.Events);
+            graph.MarkPath([0, 1]);
+            Assert.Equal(new IGraphEvent[] { new EdgeTraversedEvent(0, 1), new PathMarkedEvent([0, 1]) }, recorder.Events);
         }
     }
 }

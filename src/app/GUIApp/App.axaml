@@ -3,13 +3,17 @@
              x:Class="GUIApp.App"
              xmlns:local="using:GUIApp"
              RequestedThemeVariant="Dark">
-             <!-- Ciemny motyw pasuje do kolorów rysunku (Rendering/VisualTheme.cs). -->
 
     <Application.DataTemplates>
         <local:ViewLocator />
     </Application.DataTemplates>
 
     <Application.Styles>
-        <FluentTheme />
+        <!-- Standardowy ciemny motyw Fluent; akcent w kolorze przebiegu algorytmu (Rendering/VisualTheme.cs). -->
+        <FluentTheme>
+            <FluentTheme.Palettes>
+                <ColorPaletteResources x:Key="Dark" Accent="#FF3B82F6" />
+            </FluentTheme.Palettes>
+        </FluentTheme>
     </Application.Styles>
 </Application>

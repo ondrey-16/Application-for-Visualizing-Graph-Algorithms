@@ -8,13 +8,16 @@ using GUIApp.Visualization;
 namespace GUIApp.Views;
 
 /// <summary>
-/// Kontrolka wyświetlająca sesję wizualizacji. Odpowiada za pętlę animacji (RequestAnimationFrame),
-/// przekazanie rysowania do Skia oraz przeciąganie wierzchołków.
+/// Kontrolka rysunku grafu: pętla animacji (RequestAnimationFrame), przekazanie klatki do Skia
+/// i przeciąganie wierzchołków. Odtwarzanie (<see cref="Playback"/>) jest opcjonalne.
 /// </summary>
 public sealed class GraphView : Control
 {
-    public static readonly StyledProperty<VisualizationSession?> SessionProperty =
-        AvaloniaProperty.Register<GraphView, VisualizationSession?>(nameof(Session));
+    public static readonly StyledProperty<CanvasManager?> CanvasProperty =
+        AvaloniaProperty.Register<GraphView, CanvasManager?>(nameof(Canvas));
+
+    public static readonly StyledProperty<Playback?> PlaybackProperty =
+        AvaloniaProperty.Register<GraphView, Playback?>(nameof(Playback));
 
     private static readonly Cursor HandCursor = new(StandardCursorType.Hand);
     private static readonly Cursor DragCursor = new(StandardCursorType.SizeAll);
@@ -22,39 +25,40 @@ public sealed class GraphView : Control
     private readonly GraphRenderer _renderer = new(VisualTheme.Default);
     private TimeSpan? _lastFrame;
     private bool _isAttached;
+    private bool _wasAnimating;
+    private int _drawnVersion = -1;
     private int _draggedVertex = -1;
 
     static GraphView()
     {
         ClipToBoundsProperty.OverrideDefaultValue<GraphView>(true);
+        AffectsRender<GraphView>(CanvasProperty);
     }
 
-    public VisualizationSession? Session
+    public CanvasManager? Canvas
     {
-        get => GetValue(SessionProperty);
-        set => SetValue(SessionProperty, value);
+        get => GetValue(CanvasProperty);
+        set => SetValue(CanvasProperty, value);
     }
 
-    private Viewport CurrentViewport => Viewport.Fit(Bounds.Width, Bounds.Height, Session?.Canvas.Vertices.Count ?? 0);
+    public Playback? Playback
+    {
+        get => GetValue(PlaybackProperty);
+        set => SetValue(PlaybackProperty, value);
+    }
+
+    private Viewport CurrentViewport => Viewport.Fit(Bounds.Width, Bounds.Height, Canvas?.Vertices.Count ?? 0);
 
     // ---------- rysowanie ----------
 
     public override void Render(DrawingContext context)
     {
-        if (Session is null || Bounds.Width < 1 || Bounds.Height < 1)
+        if (Canvas is null || Bounds.Width < 1 || Bounds.Height < 1)
         {
             return;
         }
-        context.Custom(new GraphDrawOperation(new Rect(Bounds.Size), Session.Canvas, CurrentViewport, _renderer));
-    }
-
-    protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
-    {
-        base.OnPropertyChanged(change);
-        if (change.Property == SessionProperty)
-        {
-            InvalidateVisual();
-        }
+        _drawnVersion = Canvas.Version;
+        context.Custom(new GraphDrawOperation(new Rect(Bounds.Size), Canvas.CaptureFrame(), CurrentViewport, _renderer));
     }
 
     // ---------- pętla animacji ----------
@@ -76,7 +80,7 @@ public sealed class GraphView : Control
     private void RequestFrame() => TopLevel.GetTopLevel(this)?.RequestAnimationFrame(OnFrame);
 
     /// <summary>
-    /// Wywoływane raz na klatkę ekranu w wątku UI. Przerysowujemy tylko wtedy, gdy coś się zmieniło.
+    /// Raz na klatkę ekranu (wątek UI): kroki odtwarzania, zegar rysunku, przerysowanie tylko gdy coś się zmienia.
     /// </summary>
     private void OnFrame(TimeSpan time)
     {
@@ -85,19 +89,25 @@ public sealed class GraphView : Control
             return;
         }
 
-        float dt = _lastFrame is TimeSpan last ? (float)(time - last).TotalSeconds : 0f;
+        double dt = _lastFrame is TimeSpan last ? Math.Clamp((time - last).TotalSeconds, 0, 0.1) : 0;
         _lastFrame = time;
-
         try
         {
-            if (Session?.Tick(Math.Clamp(dt, 0f, 0.1f)) == true)
+            Playback?.Tick(dt);
+            if (Canvas is CanvasManager canvas)
             {
-                InvalidateVisual();
+                canvas.Advance(dt);
+                bool animating = canvas.IsAnimating;
+                if (animating || _wasAnimating || canvas.Version != _drawnVersion)
+                {
+                    InvalidateVisual();
+                }
+                _wasAnimating = animating;
             }
         }
         finally
         {
-            RequestFrame(); // pętla animacji trwa nawet po błędzie w pojedynczej klatce
+            RequestFrame(); // pętla trwa nawet po błędzie w pojedynczej klatce
         }
     }
 
@@ -106,7 +116,7 @@ public sealed class GraphView : Control
     protected override void OnPointerPressed(PointerPressedEventArgs e)
     {
         base.OnPointerPressed(e);
-        if (Session is null || !e.GetCurrentPoint(this).Properties.IsLeftButtonPressed)
+        if (Canvas is null || !e.GetCurrentPoint(this).Properties.IsLeftButtonPressed)
         {
             return;
         }
@@ -123,7 +133,7 @@ public sealed class GraphView : Control
     protected override void OnPointerMoved(PointerEventArgs e)
     {
         base.OnPointerMoved(e);
-        if (Session is null)
+        if (Canvas is null)
         {
             return;
         }
@@ -131,7 +141,7 @@ public sealed class GraphView : Control
         Point point = e.GetPosition(this);
         if (_draggedVertex >= 0)
         {
-            Session.Canvas.MoveVertex(_draggedVertex, CurrentViewport.ToVirtual(point.X, point.Y));
+            Canvas.MoveVertex(_draggedVertex, CurrentViewport.ToVirtual(point.X, point.Y));
         }
         else
         {
@@ -158,6 +168,6 @@ public sealed class GraphView : Control
     private int HitTest(Point point)
     {
         Viewport viewport = CurrentViewport;
-        return Session!.Canvas.HitTest(viewport.ToVirtual(point.X, point.Y), viewport.VirtualRadius * 1.2f);
+        return Canvas!.HitTest(viewport.ToVirtual(point.X, point.Y), viewport.VirtualRadius * 1.2f);
     }
 }

@@ -22,4 +22,10 @@ public interface IGraphVisualizer
     /// <param name="u">Start of the traversal.</param>
     /// <param name="v">End of the traversal.</param>
     public void TraverseEdge(int u, int v);
+
+    /// <summary>
+    /// Marks a path (consecutive vertices); replaces a previously marked path. An empty path clears the mark.
+    /// </summary>
+    /// <param name="vertices">Vertices of the path in order.</param>
+    public void MarkPath(IReadOnlyList<int> vertices);
 }

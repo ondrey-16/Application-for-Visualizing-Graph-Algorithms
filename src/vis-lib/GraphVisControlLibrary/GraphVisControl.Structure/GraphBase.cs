@@ -57,6 +57,13 @@ public abstract class GraphBase : IGraphMethods, IGraphWithEvent, IVisualGraph
             GraphEvent?.Invoke(this, new EdgeTraversedEvent(u, v));
         }
     }
+    public void MarkPath(IEnumerable<int> vertices)
+    {
+        if (_activeEventInvoke)
+        {
+            GraphEvent?.Invoke(this, new PathMarkedEvent(vertices));
+        }
+    }
 
     public void Start()
     {
@@ -159,6 +166,13 @@ public abstract class GraphBase<T> : IWeightedGraphMethods<T>, IGraphWithEvent, 
         if (_activeEventInvoke)
         {
             GraphEvent?.Invoke(this, new EdgeTraversedEvent(u, v));
+        }
+    }
+    public void MarkPath(IEnumerable<int> vertices)
+    {
+        if (_activeEventInvoke)
+        {
+            GraphEvent?.Invoke(this, new PathMarkedEvent(vertices));
         }
     }
 

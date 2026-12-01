@@ -33,9 +33,18 @@
     <Window.Styles>
         <Style Selector="TextBlock.header">
             <Setter Property="FontSize" Value="12" />
-            <Setter Property="FontWeight" Value="SemiBold" />
-            <Setter Property="Opacity" Value="0.6" />
-            <Setter Property="Margin" Value="0,10,0,0" />
+            <Setter Property="FontWeight" Value="Bold" />
+            <Setter Property="Foreground" Value="{DynamicResource SystemControlHighlightAccentBrush}" />
+            <Setter Property="Margin" Value="0,12,0,0" />
+        </Style>
+        <Style Selector="TextBlock.hint">
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="TextWrapping" Value="Wrap" />
+            <Setter Property="Foreground" Value="{DynamicResource SystemControlForegroundBaseMediumBrush}" />
+        </Style>
+        <Style Selector="Border.panel">
+            <Setter Property="Background" Value="{DynamicResource SystemControlBackgroundChromeMediumLowBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource SystemControlForegroundBaseLowBrush}" />
         </Style>
         <Style Selector="Button.icon">
             <Setter Property="Width" Value="38" />
@@ -53,7 +62,7 @@
     <Grid ColumnDefinitions="320,*">
 
         <!-- ===== Konfiguracja: graf, algorytm, wynik ===== -->
-        <Border Background="#1D2027" BorderBrush="#2A2E37" BorderThickness="0,0,1,0">
+        <Border Classes="panel" BorderThickness="0,0,1,0">
             <ScrollViewer>
                 <StackPanel Margin="16" Spacing="8">
 
@@ -61,32 +70,33 @@
                     <ComboBox ItemsSource="{Binding Graphs}" SelectedItem="{Binding SelectedGraph}"
                               HorizontalAlignment="Stretch">
                         <ComboBox.ItemTemplate>
-                            <DataTemplate x:DataType="models:GraphDefinition">
+                            <DataTemplate x:DataType="models:GraphSource">
                                 <TextBlock Text="{Binding Name}" />
                             </DataTemplate>
                         </ComboBox.ItemTemplate>
                     </ComboBox>
-                    <TextBlock Text="{Binding GraphInfo}" FontSize="12" Opacity="0.6" />
-                    <Grid ColumnDefinitions="*,8,*">
-                        <Button Content="Wczytaj z pliku…" Command="{Binding OpenFileCommand}"
-                                HorizontalAlignment="Stretch" />
-                        <Button Grid.Column="2" Content="Rozmieść ponownie" Command="{Binding RelayoutCommand}"
-                                HorizontalAlignment="Stretch" />
+                    <TextBlock Classes="hint" Text="{Binding GraphInfo}" />
+                    <Button Content="Rozmieść ponownie" Command="{Binding RelayoutCommand}" HorizontalAlignment="Stretch" />
+
+                    <TextBlock Classes="header" Text="WCZYTAJ Z PLIKU" />
+                    <Grid ColumnDefinitions="*,8,Auto">
+                        <ComboBox ItemsSource="{Binding FileKinds}" SelectedItem="{Binding FileKind}"
+                                  HorizontalAlignment="Stretch">
+                            <ComboBox.ItemTemplate>
+                                <DataTemplate x:DataType="models:GraphKindOption">
+                                    <TextBlock Text="{Binding Name}" />
+                                </DataTemplate>
+                            </ComboBox.ItemTemplate>
+                        </ComboBox>
+                        <Button Grid.Column="2" Content="Otwórz…" Command="{Binding OpenFileCommand}" />
                     </Grid>
-                    <ComboBox ItemsSource="{Binding Kinds}" SelectedItem="{Binding SelectedKind}"
-                              HorizontalAlignment="Stretch" ToolTip.Tip="Rodzaj grafu - klasa biblioteki">
-                        <ComboBox.ItemTemplate>
-                            <DataTemplate x:DataType="models:GraphKindOption">
-                                <TextBlock Text="{Binding Name}" />
-                            </DataTemplate>
-                        </ComboBox.ItemTemplate>
-                    </ComboBox>
+                    <TextBlock Classes="hint" Text="Wiersz: from to [waga] [koszt]; # komentarz" />
 
                     <TextBlock Classes="header" Text="ALGORYTM" />
-                    <ComboBox ItemsSource="{Binding AvailableAlgorithms}" SelectedItem="{Binding SelectedAlgorithm}"
+                    <ComboBox ItemsSource="{Binding Algorithms}" SelectedItem="{Binding SelectedAlgorithm}"
                               HorizontalAlignment="Stretch">
                         <ComboBox.ItemTemplate>
-                            <DataTemplate x:DataType="algorithms:IGraphAlgorithm">
+                            <DataTemplate x:DataType="algorithms:GraphAlgorithm">
                                 <TextBlock Text="{Binding Name}" />
                             </DataTemplate>
                         </ComboBox.ItemTemplate>
@@ -110,9 +120,10 @@
                                 HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" />
                     </Panel>
                     <ProgressBar IsIndeterminate="True" IsVisible="{Binding IsBusy}" />
-                    <TextBlock Text="Algorytm działa - kroki są odtwarzane na bieżąco." FontSize="12" Opacity="0.6"
-                               TextWrapping="Wrap" IsVisible="{Binding IsRunning}" />
-                    <TextBlock Text="{Binding Message}" Foreground="#F59E0B" TextWrapping="Wrap"
+                    <TextBlock Classes="hint" Text="Algorytm działa - kroki są odtwarzane na bieżąco."
+                               IsVisible="{Binding IsRunning}" />
+                    <TextBlock Text="{Binding Message}" TextWrapping="Wrap"
+                               Foreground="{DynamicResource SystemControlErrorTextForegroundBrush}"
                                IsVisible="{Binding Message, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
 
                     <TextBlock Classes="header" Text="WYNIK" />
@@ -123,15 +134,15 @@
 
         <!-- ===== Okno wizualizacji ===== -->
         <Grid Grid.Column="1" RowDefinitions="*,Auto">
-            <views:GraphView Session="{Binding Session}" />
+            <views:GraphView Canvas="{Binding Canvas}" Playback="{Binding Playback}" />
 
-            <Border Margin="16" Padding="10,6" CornerRadius="6" Background="#CC1D2027"
+            <Border Classes="panel" Margin="16" Padding="10,6" CornerRadius="6" BorderThickness="1"
                     HorizontalAlignment="Left" VerticalAlignment="Top"
                     IsHitTestVisible="False" IsVisible="{Binding HasPlayback}">
-                <TextBlock Text="{Binding CurrentStepText}" Foreground="#E6E8EE" />
+                <TextBlock Text="{Binding CurrentStepText}" />
             </Border>
 
-            <Border Grid.Row="1" Background="#1D2027" BorderBrush="#2A2E37" BorderThickness="0,1,0,0" Padding="12,8">
+            <Border Grid.Row="1" Classes="panel" BorderThickness="0,1,0,0" Padding="12,8">
                 <Grid ColumnDefinitions="Auto,*,Auto,Auto" IsEnabled="{Binding HasPlayback}">
                     <StackPanel Orientation="Horizontal" Spacing="4">
                         <Button Classes="icon" Command="{Binding GoToStartCommand}" ToolTip.Tip="Początek (Home)">
@@ -162,7 +173,7 @@
                     <TextBlock Grid.Column="2" Text="{Binding StepText}" VerticalAlignment="Center" MinWidth="120" />
 
                     <StackPanel Grid.Column="3" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
-                        <TextBlock Text="Tempo" VerticalAlignment="Center" Opacity="0.6" />
+                        <TextBlock Classes="hint" Text="Tempo" VerticalAlignment="Center" />
                         <Slider Width="140" Minimum="0.5" Maximum="30" Value="{Binding Speed}"
                                 VerticalAlignment="Center" />
                         <TextBlock Text="{Binding Speed, StringFormat={}{0:0.#} kr/s}" MinWidth="60"
