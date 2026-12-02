@@ -43,21 +43,18 @@ public abstract class GraphBase : IGraphMethods, IGraphWithEvent
     public IEnumerable<Edge> GetOutEdges(int v) => _representation.GetOutEdges(v);
     public bool HasEdge(int u, int v) => _representation.HasEdge(u, v);
 
-    public void VisitVertex(int v)
+    protected void InvokeEvent(IGraphEvent graphEvent)
     {
         if (_activeEventInvoke)
         {
-            GraphEvent?.Invoke(this, new VertexVisitedEvent(v));
+            GraphEvent?.Invoke(this, graphEvent);
         }
     }
-    public void TraverseEdge(int u, int v)
-    {
-        if (_activeEventInvoke)
-        {
-            GraphEvent?.Invoke(this, new EdgeTraversedEvent(u, v));
-        }
-    }
-
+    public void VisitVertex(int v) => GraphEvent?.Invoke(this, new VertexVisitedEvent(v));
+    public void TraverseEdge(int u, int v) => GraphEvent?.Invoke(this, new EdgeTraversedEvent(u, v));
+    public void MarkCurrentVertex(int v) => GraphEvent?.Invoke(this, new VertexCurrentEvent(v));
+    public void UpdateFrontierVertex(int source, int v) => GraphEvent?.Invoke(this, new FrontierUpdatedEvent(source, v));
+    public void MarkEdgeOnSP(int u, int v) => GraphEvent?.Invoke(this, new EdgeOnSPFoundEvent(u, v));
     public void Start()
     {
         _activeEventInvoke = true;
@@ -147,20 +144,18 @@ public abstract class GraphBase<T> : IWeightedGraphMethods<T>, IGraphWithEvent
         throw new TypeCannotBeReadException<T>();
     }
 
-    public void VisitVertex(int v)
+    protected void InvokeEvent(IGraphEvent graphEvent)
     {
         if (_activeEventInvoke)
         {
-            GraphEvent?.Invoke(this, new VertexVisitedEvent(v));
+            GraphEvent?.Invoke(this, graphEvent);
         }
     }
-    public void TraverseEdge(int u, int v)
-    {
-        if (_activeEventInvoke)
-        {
-            GraphEvent?.Invoke(this, new EdgeTraversedEvent(u, v));
-        }
-    }
+    public void VisitVertex(int v) => GraphEvent?.Invoke(this, new VertexVisitedEvent(v));
+    public void TraverseEdge(int u, int v) => GraphEvent?.Invoke(this, new EdgeTraversedEvent(u, v));
+    public void MarkCurrentVertex(int v) => GraphEvent?.Invoke(this, new VertexCurrentEvent(v));
+    public void UpdateFrontierVertex(int source, int v) => GraphEvent?.Invoke(this, new FrontierUpdatedEvent(source, v));
+    public void MarkEdgeOnSP(int u, int v) => GraphEvent?.Invoke(this, new EdgeOnSPFoundEvent(u, v));
 
     public void Start()
     {

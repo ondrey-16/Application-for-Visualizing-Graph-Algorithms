@@ -32,6 +32,7 @@ public static class BellmanFordGraphExtender
             change = false;
             for (int v = 0; v < graph.VertexCount; v++)
             {
+                graph.MarkCurrentVertex(v);
                 foreach (var edge in graph.GetOutEdges(v))
                 {
                     if (paths.IsReachable(source, edge.From))
@@ -40,6 +41,8 @@ public static class BellmanFordGraphExtender
                             paths.GetDistance(source, edge.To) > paths.GetDistance(source, edge.From) + edge.Weight)
                         {
                             paths.AddPathNode(source, edge.To, edge.From, paths.GetDistance(source, edge.From) + edge.Weight);
+                            graph.UpdateFrontierVertex(source, edge.To);
+                            graph.MarkEdgeOnSP(edge.From, edge.To);
                             change = true;
                         }
                     }

@@ -30,12 +30,15 @@ public static class BFSShortestPathsGraphExtender
         while (!Q.IsEmpty())
         {
             int u = Q.Pop();
+            graph.MarkCurrentVertex(u);
 
             foreach (var edge in graph.GetOutEdges(u))
             {
                 if (!paths.IsReachable(source, edge.To))
                 {
                     paths.AddPathNode(source, edge.To, u, paths.GetDistance(source, u) + 1);
+                    graph.UpdateFrontierVertex(source, edge.To);
+                    graph.MarkEdgeOnSP(edge.From, edge.To);
                     Q.Push(edge.To);
                 }
             }
