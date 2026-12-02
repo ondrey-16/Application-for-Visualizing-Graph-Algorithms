@@ -11,6 +11,6 @@ public record VertexPairCurrentEvent : IGraphEvent
     }
     public void Apply(IGraphVisualizer visualizer)
     {
-        
+
     }
 }

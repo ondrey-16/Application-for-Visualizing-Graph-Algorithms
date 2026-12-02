@@ -24,7 +24,7 @@ public static class GetPathDFSGraphExtender
             if (!paths.IsReachable(source, edge.To))
             {
                 paths.AddPathNode(source, edge.To, edge.From, paths.GetDistance(source, edge.From) + 1);
-                graph.MarkEdge(edge.From, edge.To);       
+                graph.MarkEdge(edge.From, edge.To);
                 if (edge.To == target)
                 {
                     break;
@@ -62,7 +62,7 @@ public static class GetPathDFSGraphExtender
             if (!paths.IsReachable(source, edge.To))
             {
                 paths.AddPathNode(source, edge.To, edge.From, paths.GetDistance(source, edge.From) + 1);
-                graph.MarkEdge(edge.From, edge.To); 
+                graph.MarkEdge(edge.From, edge.To);
                 if (edge.To == target)
                 {
                     break;
