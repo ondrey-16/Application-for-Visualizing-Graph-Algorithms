@@ -50,19 +50,13 @@ public abstract class GraphBase : IGraphMethods, IGraphWithEvent, IVisualGraph
             GraphEvent?.Invoke(this, graphEvent);
         }
     }
-    public void VisitVertex(int v) => GraphEvent?.Invoke(this, new VertexVisitedEvent(v));
-    public void TraverseEdge(int u, int v) => GraphEvent?.Invoke(this, new EdgeTraversedEvent(u, v));
-    public void MarkCurrentVertex(int v) => GraphEvent?.Invoke(this, new VertexCurrentEvent(v));
-    public void MarkCurrentVertexPair(int u, int v) => GraphEvent?.Invoke(this, new VertexPairCurrentEvent(u, v));
-    public void UpdateFrontierVertex(int source, int v) => GraphEvent?.Invoke(this, new FrontierUpdatedEvent(source, v));
-    public void MarkEdge(int u, int v) => GraphEvent?.Invoke(this, new OptimalEdgeFoundEvent(u, v));
-    public void MarkPath(IEnumerable<int> vertices)
-    {
-        if (_activeEventInvoke)
-        {
-            GraphEvent?.Invoke(this, new PathMarkedEvent(vertices));
-        }
-    }
+    public void VisitVertex(int v) => InvokeEvent(new VertexVisitedEvent(v));
+    public void TraverseEdge(int u, int v) => InvokeEvent(new EdgeTraversedEvent(u, v));
+    public void MarkCurrentVertex(int v) => InvokeEvent(new VertexCurrentEvent(v));
+    public void MarkCurrentVertexPair(int u, int v) => InvokeEvent(new VertexPairCurrentEvent(u, v));
+    public void UpdateFrontierVertex(int source, int v) => InvokeEvent(new FrontierUpdatedEvent(source, v));
+    public void MarkEdge(int u, int v) => InvokeEvent(new OptimalEdgeFoundEvent(u, v));
+    public void MarkPath(IEnumerable<int> vertices) => InvokeEvent(new PathMarkedEvent(vertices));
 
     public void Start()
     {
@@ -160,19 +154,13 @@ public abstract class GraphBase<T> : IWeightedGraphMethods<T>, IGraphWithEvent, 
             GraphEvent?.Invoke(this, graphEvent);
         }
     }
-    public void VisitVertex(int v) => GraphEvent?.Invoke(this, new VertexVisitedEvent(v));
-    public void TraverseEdge(int u, int v) => GraphEvent?.Invoke(this, new EdgeTraversedEvent(u, v));
-    public void MarkCurrentVertex(int v) => GraphEvent?.Invoke(this, new VertexCurrentEvent(v));
-    public void MarkCurrentVertexPair(int u, int v) => GraphEvent?.Invoke(this, new VertexPairCurrentEvent(u, v));
-    public void UpdateFrontierVertex(int source, int v) => GraphEvent?.Invoke(this, new FrontierUpdatedEvent(source, v));
-    public void MarkEdge(int u, int v) => GraphEvent?.Invoke(this, new OptimalEdgeFoundEvent(u, v));
-    public void MarkPath(IEnumerable<int> vertices)
-    {
-        if (_activeEventInvoke)
-        {
-            GraphEvent?.Invoke(this, new PathMarkedEvent(vertices));
-        }
-    }
+    public void VisitVertex(int v) => InvokeEvent(new VertexVisitedEvent(v));
+    public void TraverseEdge(int u, int v) => InvokeEvent(new EdgeTraversedEvent(u, v));
+    public void MarkCurrentVertex(int v) => InvokeEvent(new VertexCurrentEvent(v));
+    public void MarkCurrentVertexPair(int u, int v) => InvokeEvent(new VertexPairCurrentEvent(u, v));
+    public void UpdateFrontierVertex(int source, int v) => InvokeEvent(new FrontierUpdatedEvent(source, v));
+    public void MarkEdge(int u, int v) => InvokeEvent(new OptimalEdgeFoundEvent(u, v));
+    public void MarkPath(IEnumerable<int> vertices) => InvokeEvent(new PathMarkedEvent(vertices));
 
     public void Start()
     {

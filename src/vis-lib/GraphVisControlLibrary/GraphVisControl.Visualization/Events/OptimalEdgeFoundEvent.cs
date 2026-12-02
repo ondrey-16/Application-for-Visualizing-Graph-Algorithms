@@ -12,6 +12,6 @@ public record OptimalEdgeFoundEvent : IGraphEvent
 
     public void Apply(IGraphVisualizer visualizer)
     {
-        throw new NotImplementedException();
+        
     }
 }

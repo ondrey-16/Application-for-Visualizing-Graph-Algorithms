@@ -10,6 +10,6 @@ public record VertexCurrentEvent : IGraphEvent
 
     public void Apply(IGraphVisualizer visualizer)
     {
-        throw new NotImplementedException();
+        
     }
 }

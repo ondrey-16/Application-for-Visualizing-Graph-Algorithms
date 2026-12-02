@@ -12,6 +12,6 @@ public record FrontierUpdatedEvent : IGraphEvent
 
     public void Apply(IGraphVisualizer visualizer)
     {
-        throw new NotImplementedException();
+        
     }
 }
