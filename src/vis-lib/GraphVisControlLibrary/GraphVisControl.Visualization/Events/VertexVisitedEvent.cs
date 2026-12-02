@@ -7,10 +7,6 @@ public record VertexVisitedEvent : IGraphEvent
     {
         V = v;
     }
-    public void Execute()
-    {
-        // Connects with GraphVisualizer
-    }
     public void Apply(IGraphVisualizer visualizer)
     {
         visualizer.VisitVertex(V);

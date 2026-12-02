@@ -39,6 +39,7 @@ public static class DijkstraGraphExtender
             {
                 continue;
             }
+            graph.MarkCurrentVertex(u);
 
             foreach (var edge in graph.GetOutEdges(u))
             {
@@ -52,6 +53,8 @@ public static class DijkstraGraphExtender
                         paths.GetDistance(source, edge.To) > paths.GetDistance(source, u) + edge.Weight)
                     {
                         paths.AddPathNode(source, edge.To, u, paths.GetDistance(source, u) + edge.Weight);
+                        graph.UpdateFrontierVertex(source, edge.To);
+                        graph.MarkEdge(edge.From, edge.To);
                         Q.Enqueue(edge.To, paths.GetDistance(source, edge.To));
                     }
                 }

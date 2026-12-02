@@ -52,6 +52,23 @@ public static class JohnsonGraphExtender
             paths = newWeightedGraph.Dijkstra(i, paths);
         }
 
+        for (int i = 0; i < graph.VertexCount; i++)
+        {
+            for (int j = 0; j < graph.VertexCount; j++)
+            {
+                T currDist = paths.GetDistance(i, j);
+
+                if (currDist == T.MaxValue)
+                {
+                    continue;
+                }
+
+                T swappedDist = currDist - tmpPaths.GetDistance(graph.VertexCount, i) + tmpPaths.GetDistance(graph.VertexCount, j);
+
+                paths.AddPathNode(i, j, paths.GetPrevious(i, j), swappedDist);
+            }
+        }
+
         return paths;
     }
 }

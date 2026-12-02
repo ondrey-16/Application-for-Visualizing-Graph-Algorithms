@@ -43,27 +43,20 @@ public abstract class GraphBase : IGraphMethods, IGraphWithEvent, IVisualGraph
     public IEnumerable<Edge> GetOutEdges(int v) => _representation.GetOutEdges(v);
     public bool HasEdge(int u, int v) => _representation.HasEdge(u, v);
 
-    public void VisitVertex(int v)
+    protected void InvokeEvent(IGraphEvent graphEvent)
     {
         if (_activeEventInvoke)
         {
-            GraphEvent?.Invoke(this, new VertexVisitedEvent(v));
+            GraphEvent?.Invoke(this, graphEvent);
         }
     }
-    public void TraverseEdge(int u, int v)
-    {
-        if (_activeEventInvoke)
-        {
-            GraphEvent?.Invoke(this, new EdgeTraversedEvent(u, v));
-        }
-    }
-    public void MarkPath(IEnumerable<int> vertices)
-    {
-        if (_activeEventInvoke)
-        {
-            GraphEvent?.Invoke(this, new PathMarkedEvent(vertices));
-        }
-    }
+    public void VisitVertex(int v) => InvokeEvent(new VertexVisitedEvent(v));
+    public void TraverseEdge(int u, int v) => InvokeEvent(new EdgeTraversedEvent(u, v));
+    public void MarkCurrentVertex(int v) => InvokeEvent(new VertexCurrentEvent(v));
+    public void MarkCurrentVertexPair(int u, int v) => InvokeEvent(new VertexPairCurrentEvent(u, v));
+    public void UpdateFrontierVertex(int source, int v) => InvokeEvent(new FrontierUpdatedEvent(source, v));
+    public void MarkEdge(int u, int v) => InvokeEvent(new OptimalEdgeFoundEvent(u, v));
+    public void MarkPath(IEnumerable<int> vertices) => InvokeEvent(new PathMarkedEvent(vertices));
 
     public void Start()
     {
@@ -154,27 +147,20 @@ public abstract class GraphBase<T> : IWeightedGraphMethods<T>, IGraphWithEvent, 
         throw new TypeCannotBeReadException<T>();
     }
 
-    public void VisitVertex(int v)
+    protected void InvokeEvent(IGraphEvent graphEvent)
     {
         if (_activeEventInvoke)
         {
-            GraphEvent?.Invoke(this, new VertexVisitedEvent(v));
+            GraphEvent?.Invoke(this, graphEvent);
         }
     }
-    public void TraverseEdge(int u, int v)
-    {
-        if (_activeEventInvoke)
-        {
-            GraphEvent?.Invoke(this, new EdgeTraversedEvent(u, v));
-        }
-    }
-    public void MarkPath(IEnumerable<int> vertices)
-    {
-        if (_activeEventInvoke)
-        {
-            GraphEvent?.Invoke(this, new PathMarkedEvent(vertices));
-        }
-    }
+    public void VisitVertex(int v) => InvokeEvent(new VertexVisitedEvent(v));
+    public void TraverseEdge(int u, int v) => InvokeEvent(new EdgeTraversedEvent(u, v));
+    public void MarkCurrentVertex(int v) => InvokeEvent(new VertexCurrentEvent(v));
+    public void MarkCurrentVertexPair(int u, int v) => InvokeEvent(new VertexPairCurrentEvent(u, v));
+    public void UpdateFrontierVertex(int source, int v) => InvokeEvent(new FrontierUpdatedEvent(source, v));
+    public void MarkEdge(int u, int v) => InvokeEvent(new OptimalEdgeFoundEvent(u, v));
+    public void MarkPath(IEnumerable<int> vertices) => InvokeEvent(new PathMarkedEvent(vertices));
 
     public void Start()
     {
