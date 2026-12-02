@@ -5,7 +5,7 @@ using GUIApp.Visualization;
 namespace GUIApp.Tests.Architecture;
 
 /// <summary>
-/// Pilnują podziału na warstwy z dokumentacji: biblioteka nie zna GUI, a logika aplikacji nie zna Avalonii ani Skia.
+/// Pilnują podziału na warstwy: biblioteka nie zna GUI, a logika aplikacji nie zna frameworków.
 /// </summary>
 public class DependencyTests
 {
