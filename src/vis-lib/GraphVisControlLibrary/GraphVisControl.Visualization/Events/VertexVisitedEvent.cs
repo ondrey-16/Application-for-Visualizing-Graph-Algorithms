@@ -11,4 +11,8 @@ public record VertexVisitedEvent : IGraphEvent
     {
         // Connects with GraphVisualizer
     }
+    public void Apply(IGraphVisualizer visualizer)
+    {
+        visualizer.VisitVertex(V);
+    }
 }

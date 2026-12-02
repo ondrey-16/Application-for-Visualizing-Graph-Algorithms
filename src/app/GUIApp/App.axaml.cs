@@ -1,6 +1,8 @@
 using Avalonia;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Markup.Xaml;
+using Avalonia.Threading;
+using GUIApp.Services;
 using GUIApp.ViewModels;
 using GUIApp.Views;
 
@@ -17,9 +19,16 @@ public partial class App : Application
     {
         if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
         {
-            desktop.MainWindow = new MainWindow
+            var window = new MainWindow();
+            var viewModel = new MainViewModel(new FileDialogService(window));
+            window.DataContext = viewModel;
+            desktop.MainWindow = window;
+
+            // Błąd w wątku UI (np. w poleceniu) jest pokazywany w oknie zamiast zamykać aplikację.
+            Dispatcher.UIThread.UnhandledException += (_, e) =>
             {
-                DataContext = new MainViewModel(),
+                viewModel.ReportError(e.Exception);
+                e.Handled = true;
             };
         }
 
