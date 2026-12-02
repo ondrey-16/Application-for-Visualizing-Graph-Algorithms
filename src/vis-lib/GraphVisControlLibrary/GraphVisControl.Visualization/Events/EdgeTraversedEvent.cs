@@ -9,8 +9,8 @@ public record EdgeTraversedEvent : IGraphEvent
         U = u;
         V = v;
     }
-    public void Execute()
+    public void Apply(IGraphVisualizer visualizer)
     {
-        // Connects with GraphVisualizer
+        visualizer.TraverseEdge(U, V);
     }
 }

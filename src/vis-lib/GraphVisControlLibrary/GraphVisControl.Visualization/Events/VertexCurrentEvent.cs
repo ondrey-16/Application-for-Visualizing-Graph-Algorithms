@@ -7,8 +7,9 @@ public record VertexCurrentEvent : IGraphEvent
     {
         V = v;
     }
-    public void Execute()
+
+    public void Apply(IGraphVisualizer visualizer)
     {
-        // Connects with GraphVisualizer
+        throw new NotImplementedException();
     }
 }

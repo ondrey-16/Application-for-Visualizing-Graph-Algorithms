@@ -1,5 +1,6 @@
 <Solution>
   <Folder Name="/app/">
+    <Project Path="app/GUIApp.Tests/GUIApp.Tests.csproj" />
     <Project Path="app/GUIApp/GUIApp.csproj" />
   </Folder>
   <Folder Name="/lib/">
