@@ -38,7 +38,7 @@ public static class BFSShortestPathsGraphExtender
                 {
                     paths.AddPathNode(source, edge.To, u, paths.GetDistance(source, u) + 1);
                     graph.UpdateFrontierVertex(source, edge.To);
-                    graph.MarkEdgeOnSP(edge.From, edge.To);
+                    graph.MarkEdge(edge.From, edge.To);
                     Q.Push(edge.To);
                 }
             }

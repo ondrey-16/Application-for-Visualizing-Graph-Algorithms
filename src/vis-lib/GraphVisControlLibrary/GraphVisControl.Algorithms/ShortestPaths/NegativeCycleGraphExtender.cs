@@ -36,7 +36,7 @@ public static class NegativeCycleGraphExtender
                         {
                             paths.AddPathNode(source, edge.To, edge.From, paths.GetDistance(source, edge.From) + edge.Weight);
                             graph.UpdateFrontierVertex(source, edge.To);
-                            graph.MarkEdgeOnSP(edge.From, edge.To);
+                            graph.MarkEdge(edge.From, edge.To);
                             changed = edge.To;
                         }
                     }

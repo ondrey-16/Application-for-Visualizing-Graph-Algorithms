@@ -54,7 +54,7 @@ public static class DijkstraGraphExtender
                     {
                         paths.AddPathNode(source, edge.To, u, paths.GetDistance(source, u) + edge.Weight);
                         graph.UpdateFrontierVertex(source, edge.To);
-                        graph.MarkEdgeOnSP(edge.From, edge.To);
+                        graph.MarkEdge(edge.From, edge.To);
                         Q.Enqueue(edge.To, paths.GetDistance(source, edge.To));
                     }
                 }

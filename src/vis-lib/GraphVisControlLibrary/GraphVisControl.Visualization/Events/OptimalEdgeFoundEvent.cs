@@ -1,10 +1,10 @@
 namespace AVGA.GraphVisControlLibrary;
 
-public record EdgeOnSPFoundEvent : IGraphEvent
+public record OptimalEdgeFoundEvent : IGraphEvent
 {
     public int U { get; private set; }
     public int V { get; private set; }
-    public EdgeOnSPFoundEvent(int u, int v)
+    public OptimalEdgeFoundEvent(int u, int v)
     {
         U = u;
         V = v;

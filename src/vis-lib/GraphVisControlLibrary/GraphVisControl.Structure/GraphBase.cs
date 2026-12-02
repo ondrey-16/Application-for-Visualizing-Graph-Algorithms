@@ -53,8 +53,9 @@ public abstract class GraphBase : IGraphMethods, IGraphWithEvent, IVisualGraph
     public void VisitVertex(int v) => GraphEvent?.Invoke(this, new VertexVisitedEvent(v));
     public void TraverseEdge(int u, int v) => GraphEvent?.Invoke(this, new EdgeTraversedEvent(u, v));
     public void MarkCurrentVertex(int v) => GraphEvent?.Invoke(this, new VertexCurrentEvent(v));
+    public void MarkCurrentVertexPair(int u, int v) => GraphEvent?.Invoke(this, new VertexPairCurrentEvent(u, v));
     public void UpdateFrontierVertex(int source, int v) => GraphEvent?.Invoke(this, new FrontierUpdatedEvent(source, v));
-    public void MarkEdgeOnSP(int u, int v) => GraphEvent?.Invoke(this, new EdgeOnSPFoundEvent(u, v));
+    public void MarkEdge(int u, int v) => GraphEvent?.Invoke(this, new OptimalEdgeFoundEvent(u, v));
     public void MarkPath(IEnumerable<int> vertices)
     {
         if (_activeEventInvoke)
@@ -162,8 +163,9 @@ public abstract class GraphBase<T> : IWeightedGraphMethods<T>, IGraphWithEvent, 
     public void VisitVertex(int v) => GraphEvent?.Invoke(this, new VertexVisitedEvent(v));
     public void TraverseEdge(int u, int v) => GraphEvent?.Invoke(this, new EdgeTraversedEvent(u, v));
     public void MarkCurrentVertex(int v) => GraphEvent?.Invoke(this, new VertexCurrentEvent(v));
+    public void MarkCurrentVertexPair(int u, int v) => GraphEvent?.Invoke(this, new VertexPairCurrentEvent(u, v));
     public void UpdateFrontierVertex(int source, int v) => GraphEvent?.Invoke(this, new FrontierUpdatedEvent(source, v));
-    public void MarkEdgeOnSP(int u, int v) => GraphEvent?.Invoke(this, new EdgeOnSPFoundEvent(u, v));
+    public void MarkEdge(int u, int v) => GraphEvent?.Invoke(this, new OptimalEdgeFoundEvent(u, v));
     public void MarkPath(IEnumerable<int> vertices)
     {
         if (_activeEventInvoke)

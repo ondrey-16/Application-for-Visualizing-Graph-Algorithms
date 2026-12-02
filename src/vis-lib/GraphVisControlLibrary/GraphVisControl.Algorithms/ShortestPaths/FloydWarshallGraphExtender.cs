@@ -34,11 +34,14 @@ public static class FloydWarshallGraphExtender
             {
                 for (int v2 = 0; v2 < graph.VertexCount; v2++)
                 {
+                    graph.MarkCurrentVertexPair(v1, v2);
                     if (paths.IsReachable(v1, i) && paths.IsReachable(i, v2))
                     {
                         if (!paths.IsReachable(v1, v2) || paths.GetDistance(v1, v2) > paths.GetDistance(v1, i) + paths.GetDistance(i, v2))
                         {
                             paths.AddPathNode(v1, v2, paths.GetPrevious(i, v2), paths.GetDistance(v1, i) + paths.GetDistance(i, v2));
+                            graph.UpdateFrontierVertex(v1, v2);
+                            graph.MarkEdge(v1, v2);
                         }
                     }
                 }
