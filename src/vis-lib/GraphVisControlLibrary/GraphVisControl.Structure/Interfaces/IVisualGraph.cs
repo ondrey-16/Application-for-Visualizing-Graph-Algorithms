@@ -18,6 +18,33 @@ public interface IVisualGraph : IGraphMethods, IGraphWithEvent
     public void TraverseEdge(int u, int v);
 
     /// <summary>
+    /// Reports a vertex is currently operated in an algorihtm.
+    /// </summary>
+    /// <param name="v">Current vertex.</param>
+    public void MarkCurrentVertex(int v);
+
+    /// <summary>
+    /// Reports a pair of vertices is currently operated in an algorihtm.
+    /// </summary>
+    /// <param name="u">The first vertex.</param>
+    /// <param name="v">The second vertex.</param>
+    public void MarkCurrentVertexPair(int u, int v);
+
+    /// <summary>
+    /// Reports a frontier keeping data of vertices distances for SP algorithms has been updated.
+    /// </summary>
+    /// <param name="source">A source vertex.</param>
+    /// <param name="v">A target vertex.</param>
+    public void UpdateFrontierVertex(int source, int v);
+
+    /// <summary>
+    /// Reportes an edge is being relaxed and must be marked.
+    /// </summary>
+    /// <param name="u">Start of the edge.</param>
+    /// <param name="v">End of the edge.</param>
+    public void MarkEdge(int u, int v);
+
+    /// <summary>
     /// Reports a path to mark (e.g. an algorithm's result); an empty path clears the mark.
     /// </summary>
     public void MarkPath(IEnumerable<int> vertices);

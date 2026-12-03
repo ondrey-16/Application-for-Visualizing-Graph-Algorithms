@@ -1,5 +1,8 @@
 namespace AVGA.GraphVisControlLibrary;
 
+/// <summary>
+/// Traverses an edge.
+/// </summary>
 public record EdgeTraversedEvent : IGraphEvent
 {
     public int U { get; private set; }

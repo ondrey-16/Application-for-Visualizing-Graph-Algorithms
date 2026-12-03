@@ -1,10 +1,13 @@
 namespace AVGA.GraphVisControlLibrary;
 
-public record OptimalEdgeFoundEvent : IGraphEvent
+/// <summary>
+/// Marks an edge which was previously relaxed.
+/// </summary>
+public record EdgeMarkedEvent : IGraphEvent
 {
     public int U { get; private set; }
     public int V { get; private set; }
-    public OptimalEdgeFoundEvent(int u, int v)
+    public EdgeMarkedEvent(int u, int v)
     {
         U = u;
         V = v;
