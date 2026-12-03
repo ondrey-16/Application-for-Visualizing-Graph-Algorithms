@@ -1,5 +1,8 @@
 namespace AVGA.GraphVisControlLibrary;
 
+/// <summary>
+/// Marks a currently operated vertex.
+/// </summary>
 public record VertexCurrentEvent : IGraphEvent
 {
     public int V { get; private set; }

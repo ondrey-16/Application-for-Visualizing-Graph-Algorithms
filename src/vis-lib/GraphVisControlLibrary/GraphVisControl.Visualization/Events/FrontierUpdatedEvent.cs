@@ -1,5 +1,8 @@
 namespace AVGA.GraphVisControlLibrary;
 
+/// <summary>
+/// Updated a frontier visualization which was previously modified.
+/// </summary>
 public record FrontierUpdatedEvent : IGraphEvent
 {
     public int Source { get; private set; }

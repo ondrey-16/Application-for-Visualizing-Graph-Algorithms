@@ -1,5 +1,8 @@
 namespace AVGA.GraphVisControlLibrary;
 
+/// <summary>
+/// Visits a vertex.
+/// </summary>
 public record VertexVisitedEvent : IGraphEvent
 {
     public int V { get; private set; }

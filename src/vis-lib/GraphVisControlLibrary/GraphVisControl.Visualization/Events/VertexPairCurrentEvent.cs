@@ -1,5 +1,8 @@
 namespace AVGA.GraphVisControlLibrary;
 
+/// <summary>
+/// Marks a currently operated pair of vertices.
+/// </summary>
 public record VertexPairCurrentEvent : IGraphEvent
 {
     public int U { get; private set; }

@@ -10,10 +10,6 @@ public record PathMarkedEvent : IGraphEvent
     {
         Vertices = vertices.ToArray();
     }
-    public void Execute()
-    {
-        // Connects with GraphVisualizer
-    }
     public void Apply(IGraphVisualizer visualizer)
     {
         visualizer.MarkPath(Vertices);
