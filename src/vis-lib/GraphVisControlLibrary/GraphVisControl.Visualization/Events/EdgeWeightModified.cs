@@ -14,6 +14,6 @@ public record EdgeWeightModified : IGraphEvent
     }
     public void Apply(IGraphVisualizer visualizer)
     {
-        
+
     }
 }

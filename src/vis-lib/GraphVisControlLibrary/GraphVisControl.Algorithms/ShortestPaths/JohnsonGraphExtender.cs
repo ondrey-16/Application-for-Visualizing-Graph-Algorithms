@@ -32,6 +32,7 @@ public static class JohnsonGraphExtender
             {
                 graph.SetEdgeWeight(edge.From, edge.To,
                     edge.Weight + tmpPaths.GetDistance(graph.VertexCount, edge.From) - tmpPaths.GetDistance(graph.VertexCount, edge.To));
+                graph.ModifyEdge(edge.From, edge.To);
             }
         }
 
@@ -63,6 +64,7 @@ public static class JohnsonGraphExtender
             {
                 graph.SetEdgeWeight(edge.From, edge.To,
                     edge.Weight - tmpPaths.GetDistance(graph.VertexCount, edge.From) + tmpPaths.GetDistance(graph.VertexCount, edge.To));
+                graph.ModifyEdge(edge.From, edge.To);
             }
         }
 
