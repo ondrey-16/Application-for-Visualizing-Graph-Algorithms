@@ -74,6 +74,7 @@ public abstract class GraphBase : IGraphMethods, IGraphWithEvent, IVisualGraph
     public void UpdateFrontierVertex(int source, int v) => InvokeEvent(new FrontierUpdatedEvent(source, v));
     public void MarkEdge(int u, int v) => InvokeEvent(new EdgeMarkedEvent(u, v));
     public void MarkPath(IEnumerable<int> vertices) => InvokeEvent(new PathMarkedEvent(vertices));
+    public void ModifyEdge(int u, int v) => InvokeEvent(new EdgeWeightModified(u, v));
 
     public void Start()
     {
@@ -195,6 +196,7 @@ public abstract class GraphBase<T> : IWeightedGraphMethods<T>, IGraphWithEvent, 
     public void UpdateFrontierVertex(int source, int v) => InvokeEvent(new FrontierUpdatedEvent(source, v));
     public void MarkEdge(int u, int v) => InvokeEvent(new EdgeMarkedEvent(u, v));
     public void MarkPath(IEnumerable<int> vertices) => InvokeEvent(new PathMarkedEvent(vertices));
+    public void ModifyEdge(int u, int v) => InvokeEvent(new EdgeWeightModified(u, v));
 
     public void Start()
     {
