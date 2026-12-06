@@ -66,6 +66,7 @@ public static class MinCostMaxFlowCostNetworkExtender
             }
 
             minCost += cycleCost * TCost.CreateChecked(Delta);
+            network.ModifyMinCost(minCost);
 
             for (int i = 0; i < cycle.Count - 1; i++)
             {
@@ -76,11 +77,13 @@ public static class MinCostMaxFlowCostNetworkExtender
                 {
                     currC = network.Flow.GetEdgeWeight(from, to);
                     network.Flow.SetEdgeWeight(from, to, currC + Delta);
+                    network.ModifyEdgeFlow(from, to, currC + Delta);
                 }
                 else
                 {
                     currC = network.Flow.GetEdgeWeight(to, from);
                     network.Flow.SetEdgeWeight(to, from, currC - Delta);
+                    network.ModifyEdgeFlow(to, from, currC - Delta);
                 }
 
                 TCapacity front = residual.GetEdgeWeight(from, to) - Delta;

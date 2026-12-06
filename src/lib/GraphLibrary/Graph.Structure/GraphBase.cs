@@ -68,7 +68,7 @@ public abstract class GraphBase<T> : IWeightedGraphMethods<T>
     /// <param name="weightReader">Function for weights proper parsing.</param>
     public GraphBase(Stream s, Func<List<string>, T>? weightReader = null)
     {
-        _representation = new DictionaryRepresentation<T>(s, 
+        _representation = new DictionaryRepresentation<T>(s,
             (weightReader is not null) ? weightReader : WeightReader<T>.Read);
     }
 

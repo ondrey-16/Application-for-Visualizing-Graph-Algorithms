@@ -65,9 +65,9 @@ public class CostNetworkTests
 
         network.AddEdgeWithCost(0, 2, 1, 2);
         Assert.True(network.GetEdgeWeightAndCost(0, 2) == (1, 2));
-        
+
         network.RemoveEdge(0, 2);
-        
+
         Assert.True(!network.HasEdge(0, 2));
         Assert.True(!network.Flow.HasEdge(0, 2));
         Assert.True(!network.Cost.HasEdge(0, 2));

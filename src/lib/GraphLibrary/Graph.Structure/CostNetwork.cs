@@ -20,7 +20,7 @@ public class CostNetwork<TCapacity, TCost> : Network<TCapacity>
     }
 
     public CostNetwork(Stream s) : this(new DirectedGraph<(TCapacity, TCost)>(s, CostNetworkWeightReader<TCapacity, TCost>.Read))
-    {}
+    { }
 
     private CostNetwork(DirectedGraph<(TCapacity Capacity, TCost Cost)> digraph) : this(digraph.VertexCount)
     {
@@ -34,7 +34,7 @@ public class CostNetwork<TCapacity, TCost> : Network<TCapacity>
             }
         }
     }
-    
+
     /// <summary>
     /// Adds edge with given weight and cost.
     /// </summary>

@@ -1,4 +1,5 @@
 namespace AVGA.GraphVisControlLibrary;
+
 public static class WeightReader<T>
 {
     /// <summary>

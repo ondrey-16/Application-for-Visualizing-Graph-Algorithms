@@ -48,6 +48,9 @@ public class Network<T> : DirectedGraph<T> where T : INumber<T>
         return base.RemoveEdge(u, v) && Flow.RemoveEdge(u, v);
     }
 
+    public void ModifyEdgeFlow(int u, int v, T w) => InvokeEvent(new EdgeFlowModified<T>(u, v, w));
+    public void ModifyMaxFlow(T flow) => InvokeEvent(new MaxFlowModified<T>(flow));
+
     public override object Clone()
     {
         Network<T> cloned = new(VertexCount);

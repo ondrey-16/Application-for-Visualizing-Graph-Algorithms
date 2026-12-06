@@ -74,7 +74,6 @@ public abstract class GraphBase : IGraphMethods, IGraphWithEvent, IVisualGraph
     public void UpdateFrontierVertex(int source, int v) => InvokeEvent(new FrontierUpdatedEvent(source, v));
     public void MarkEdge(int u, int v) => InvokeEvent(new EdgeMarkedEvent(u, v));
     public void MarkPath(IEnumerable<int> vertices) => InvokeEvent(new PathMarkedEvent(vertices));
-    public void ModifyEdge(int u, int v) => InvokeEvent(new EdgeWeightModified(u, v));
 
     public void Start()
     {
@@ -117,7 +116,7 @@ public abstract class GraphBase<T> : IWeightedGraphMethods<T>, IGraphWithEvent, 
     /// <param name="weightReader">Function for weights proper parsing.</param>
     public GraphBase(Stream s, Func<List<string>, T>? weightReader = null)
     {
-        _representation = new DictionaryRepresentation<T>(s, 
+        _representation = new DictionaryRepresentation<T>(s,
             (weightReader is not null) ? weightReader : WeightReader<T>.Read);
     }
 
@@ -166,7 +165,7 @@ public abstract class GraphBase<T> : IWeightedGraphMethods<T>, IGraphWithEvent, 
     public void UpdateFrontierVertex(int source, int v) => InvokeEvent(new FrontierUpdatedEvent(source, v));
     public void MarkEdge(int u, int v) => InvokeEvent(new EdgeMarkedEvent(u, v));
     public void MarkPath(IEnumerable<int> vertices) => InvokeEvent(new PathMarkedEvent(vertices));
-    public void ModifyEdge(int u, int v) => InvokeEvent(new EdgeWeightModified(u, v));
+    public void ModifyEdge(int u, int v, T w) => InvokeEvent(new EdgeWeightModified<T>(u, v, w));
 
     public void Start()
     {

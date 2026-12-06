@@ -49,6 +49,7 @@ public static class FordFulkersonNetworkExtender
                 }
             }
             maxFlow += cmin;
+            network.ModifyMaxFlow(maxFlow);
             for (int i = 0; i < path.Count - 1; i++)
             {
                 int from = path[i];
@@ -58,11 +59,13 @@ public static class FordFulkersonNetworkExtender
                 {
                     currf = network.Flow.GetEdgeWeight(from, to);
                     network.Flow.SetEdgeWeight(from, to, currf + cmin);
+                    network.ModifyEdgeFlow(from, to, currf + cmin);
                 }
                 else
                 {
                     currf = network.Flow.GetEdgeWeight(to, from);
                     network.Flow.SetEdgeWeight(to, from, currf - cmin);
+                    network.ModifyEdgeFlow(from, to, currf - cmin);
                 }
 
                 T front = residual.GetEdgeWeight(from, to) - cmin;
