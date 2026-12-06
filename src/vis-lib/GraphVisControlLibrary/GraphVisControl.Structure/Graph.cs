@@ -72,8 +72,9 @@ public class Graph<T> : GraphBase<T>
     /// Constructs a basic weighted graph compatible with data read from stream.
     /// </summary>
     /// <param name="s">Graph data stream</param>
-    public Graph(Stream s)
-        : base(s)
+    /// <param name="weightReader">Function for weights proper parsing.</param>
+    public Graph(Stream s, Func<List<string>, T>? weightReader = null)
+        : base(s, weightReader)
     {
         List<(int, int, T)> allEdges = new();
         foreach (var u in _representation.Representation.Keys)

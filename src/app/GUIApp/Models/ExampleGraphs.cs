@@ -77,7 +77,7 @@ public static class ExampleGraphs
     {
         foreach (var (from, to, capacity, cost) in edges)
         {
-            network.AddEdge(from, to, (capacity, cost));
+            network.AddEdgeWithCost(from, to, capacity, cost);
         }
         return network;
     }

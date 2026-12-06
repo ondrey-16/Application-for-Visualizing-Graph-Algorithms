@@ -27,9 +27,8 @@ public static class MinCostMaxFlowCostNetworkExtender
         {
             foreach (var edge in network.GetOutEdges(i))
             {
-                TCapacity c = network.GetEdgeWeight(edge.From, edge.To).Capacity;
+                (TCapacity c, TCost cost) = network.GetEdgeWeightAndCost(edge.From, edge.To);
                 TCapacity f = network.Flow.GetEdgeWeight(edge.From, edge.To);
-                TCost cost = network.GetEdgeWeight(edge.From, edge.To).Cost;
                 if (c <= TCapacity.Zero)
                 {
                     throw new NegativeEdgeWeightException();
