@@ -42,7 +42,7 @@ public class LibraryGraphsTests
         var weighted = new Graph<double>(2);
         weighted.AddEdge(0, 1, 1.25);
         var network = new CostNetwork<double, double>(2);
-        network.AddEdge(0, 1, (4, 0.5));
+        network.AddEdgeWithCost(0, 1, 4, 0.5);
 
         Assert.Equal("1.25", LibraryGraphs.Label(weighted, 0, 1));
         Assert.Equal("4 / 0.5", LibraryGraphs.Label(network, 0, 1));

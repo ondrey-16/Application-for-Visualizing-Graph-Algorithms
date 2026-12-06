@@ -37,8 +37,8 @@ public static class LibraryGraphs
     /// </summary>
     public static string? Label(IVisualGraph graph, int u, int v) => graph switch
     {
+        CostNetwork<double, double> g => $"{Format(g.GetEdgeWeightAndCost(u, v).Capacity)} / {Format(g.GetEdgeWeightAndCost(u, v).Cost)}",
         GraphBase<double> g => Format(g.GetEdgeWeight(u, v)),
-        GraphBase<(double Capacity, double Cost)> g => $"{Format(g.GetEdgeWeight(u, v).Capacity)} / {Format(g.GetEdgeWeight(u, v).Cost)}",
         _ => null,
     };
 

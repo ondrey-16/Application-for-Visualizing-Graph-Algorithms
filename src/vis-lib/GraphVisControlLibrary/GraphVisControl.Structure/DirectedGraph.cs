@@ -49,9 +49,9 @@ public class DirectedGraph<T> : GraphBase<T>
     /// <summary>
     /// Constructs a weighted digraph compatible with data read from stream.
     /// </summary>
-    /// <param name="s">Graph data stream</param>
-    public DirectedGraph(Stream s)
-        : base(s)
+    /// <param name="s">Graph data stream</param>/// <param name="weightReader">Function for weights proper parsing.</param>
+    public DirectedGraph(Stream s, Func<List<string>, T>? weightReader = null)
+        : base(s, weightReader)
     { }
 
     public override int EdgeCount => _representation.EdgeCount;
