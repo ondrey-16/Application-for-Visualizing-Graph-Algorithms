@@ -1,4 +1,5 @@
 using System.Globalization;
+using AVGA.GraphLibrary;
 using AVGA.GraphVisControlLibrary;
 using GUIApp.Models;
 
@@ -6,7 +7,7 @@ namespace GUIApp.Tests.Unit;
 
 public class GraphFileTests
 {
-    private static IVisualGraph Load(string content, GraphKind kind = GraphKind.Undirected) =>
+    private static IVisGraph Load(string content, GraphKind kind = GraphKind.Undirected) =>
         GraphFile.Load("plik", content, kind).Create();
 
     [Theory]
@@ -27,7 +28,7 @@ public class GraphFileTests
     [Fact]
     public void Load_SkipsCommentsAndBlankLines_AndNormalizesSpacing()
     {
-        var graph = (Graph<double>)Load("# graf\n\n0   1\t2.5\r\n  1 2 4  \n# koniec\n");
+        var graph = (VisGraph<Graph<double>, double>)Load("# graf\n\n0   1\t2.5\r\n  1 2 4  \n# koniec\n");
 
         Assert.Equal(2.5, graph.GetEdgeWeight(0, 1));
         Assert.Equal(4, graph.GetEdgeWeight(2, 1));
@@ -40,7 +41,7 @@ public class GraphFileTests
         CultureInfo.CurrentCulture = new CultureInfo("pl-PL");
         try
         {
-            var graph = (Graph<double>)Load("0 1 2.5");
+            var graph = (VisGraph<Graph<double>, double>)Load("0 1 2.5");
 
             Assert.Equal(2.5, graph.GetEdgeWeight(0, 1));
             Assert.Equal("pl-PL", CultureInfo.CurrentCulture.Name); // kultura przywrócona
@@ -56,12 +57,12 @@ public class GraphFileTests
     {
         var source = GraphFile.Load("plik", "0 1 3", GraphKind.FlowNetwork);
 
-        var first = (Network<double>)source.Create();
+        var first = (VisNetwork<Network<double>, double>)source.Create();
         first.FordFulkerson(0, 1);
-        var second = (Network<double>)source.Create();
+        var second = (VisNetwork<Network<double>, double>)source.Create();
 
         Assert.NotSame(first, second);
-        Assert.Equal(0, second.Flow.GetEdgeWeight(0, 1));
+        Assert.Equal(0, second.Graph.Flow.GetEdgeWeight(0, 1));
     }
 
     [Theory]

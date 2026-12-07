@@ -26,7 +26,7 @@ public sealed class CanvasManager : IGraphVisualizer
     /// <summary>
     /// Rysunek grafu biblioteki w podanym układzie.
     /// </summary>
-    public CanvasManager(IVisualGraph graph, IReadOnlyList<Vector2> positions)
+    public CanvasManager(IVisGraph graph, IReadOnlyList<Vector2> positions)
         : this(positions, LibraryGraphs.Edges(graph), LibraryGraphs.IsDirected(graph))
     {
     }

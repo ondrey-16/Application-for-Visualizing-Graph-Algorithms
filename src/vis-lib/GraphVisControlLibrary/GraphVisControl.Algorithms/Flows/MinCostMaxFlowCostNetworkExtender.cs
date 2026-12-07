@@ -1,3 +1,4 @@
+using AVGA.GraphLibrary;
 namespace AVGA.GraphVisControlLibrary;
 
 public static class MinCostMaxFlowCostNetworkExtender
@@ -7,28 +8,29 @@ public static class MinCostMaxFlowCostNetworkExtender
     /// </summary>
     /// <typeparam name="TCapacity">Type of capacities.</typeparam>
     /// <typeparam name="TCost">Type of costs.</typeparam>
-    /// <param name="network">Flow network.</param>
+    /// <param name="visCostNetwork">Flow network with cost visualization decorator.</param>
     /// <param name="source">Network source vertex.</param>
     /// <param name="target">Network target vertex.</param>
     /// <returns></returns>
     /// <exception cref="NegativeEdgeWeightException"></exception>
-    public static (TCapacity flow, TCost Cost) MinCostMaxFlow<TCapacity, TCost>(this CostNetwork<TCapacity, TCost> network, int source, int target)
+    public static (TCapacity flow, TCost Cost) MinCostMaxFlow<TCapacity, TCost>(this VisCostNetwork<TCapacity, TCost> visCostNetwork, int source, int target)
         where TCapacity : INumber<TCapacity>, IMinMaxValue<TCapacity>
         where TCost : INumber<TCost>, IMinMaxValue<TCost>
     {
-        TCapacity maxFlow = network.FordFulkerson(source, target);
+        visCostNetwork.FordFulkerson(source, target);
+        TCapacity maxFlow = visCostNetwork.FordFulkerson(source, target);
 
-        DirectedGraph<TCapacity> residual = new(network.VertexCount);
-        DirectedGraph<TCost> residualCost = new(network.VertexCount);
+        DirectedGraph<TCapacity> residual = new(visCostNetwork.VertexCount);
+        DirectedGraph<TCost> residualCost = new(visCostNetwork.VertexCount);
 
         TCost minCost = TCost.Zero;
 
-        for (int i = 0; i < network.VertexCount; i++)
+        for (int i = 0; i < visCostNetwork.VertexCount; i++)
         {
-            foreach (var edge in network.GetOutEdges(i))
+            foreach (var edge in visCostNetwork.GetOutEdges(i))
             {
-                (TCapacity c, TCost cost) = network.GetEdgeWeightAndCost(edge.From, edge.To);
-                TCapacity f = network.Flow.GetEdgeWeight(edge.From, edge.To);
+                (TCapacity c, TCost cost) = visCostNetwork.GetEdgeWeightAndCost(edge.From, edge.To);
+                TCapacity f = visCostNetwork.Graph.Flow.GetEdgeWeight(edge.From, edge.To);
                 if (c <= TCapacity.Zero)
                 {
                     throw new NegativeEdgeWeightException();
@@ -66,24 +68,24 @@ public static class MinCostMaxFlowCostNetworkExtender
             }
 
             minCost += cycleCost * TCost.CreateChecked(Delta);
-            network.ModifyMinCost(minCost);
+            visCostNetwork.ModifyMinCost(minCost);
 
             for (int i = 0; i < cycle.Count - 1; i++)
             {
                 int from = cycle[i];
                 int to = cycle[i + 1];
                 TCapacity currC;
-                if (network.HasEdge(cycle[i], cycle[i + 1]))
+                if (visCostNetwork.HasEdge(cycle[i], cycle[i + 1]))
                 {
-                    currC = network.Flow.GetEdgeWeight(from, to);
-                    network.Flow.SetEdgeWeight(from, to, currC + Delta);
-                    network.ModifyEdgeFlow(from, to, currC + Delta);
+                    currC = visCostNetwork.Graph.Flow.GetEdgeWeight(from, to);
+                    visCostNetwork.Graph.Flow.SetEdgeWeight(from, to, currC + Delta);
+                    visCostNetwork.ModifyEdgeFlow(from, to, currC + Delta);
                 }
                 else
                 {
-                    currC = network.Flow.GetEdgeWeight(to, from);
-                    network.Flow.SetEdgeWeight(to, from, currC - Delta);
-                    network.ModifyEdgeFlow(to, from, currC - Delta);
+                    currC = visCostNetwork.Graph.Flow.GetEdgeWeight(to, from);
+                    visCostNetwork.Graph.Flow.SetEdgeWeight(to, from, currC - Delta);
+                    visCostNetwork.ModifyEdgeFlow(to, from, currC - Delta);
                 }
 
                 TCapacity front = residual.GetEdgeWeight(from, to) - Delta;

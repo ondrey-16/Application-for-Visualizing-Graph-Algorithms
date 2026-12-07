@@ -1,9 +1,12 @@
+using AVGA.GraphLibrary;
+
 namespace AVGA.GraphVisControlLibrary;
 
 /// <summary>
 /// Class with methods which searches a given graph to return edges in a correct order.
+/// <typeparam name="G">Type of decorated graph class</typeparam>
 /// </summary>
-public class GraphSearcher
+public class GraphSearcher<G> where G: GraphBase
 {
     /// <summary>
     /// An array of enumerators iterating on a collecion of outgoing edges from vertices.
@@ -16,9 +19,9 @@ public class GraphSearcher
     /// <summary>
     /// A searched graph.
     /// </summary>
-    private readonly GraphBase _graph;
+    private readonly VisGraph<G> _graph;
 
-    public GraphSearcher(IOrderStructure<int> O, GraphBase graph)
+    public GraphSearcher(IOrderStructure<int> O, VisGraph<G> graph)
     {
         _O = O;
         _graph = graph;
@@ -96,8 +99,9 @@ public class GraphSearcher
 /// <summary>
 /// Class with methods which searches a given weighted graph to return edges in a correct order.
 /// </summary>
+/// <typeparam name="G">Type of decorated graph class</typeparam>
 /// <typeparam name="T">Type of edges weight</typeparam>
-public class GraphSearcher<T>
+public class GraphSearcher<G, T> where G : GraphBase<T>
 {
     /// <summary>
     /// An array of enumerators iterating on a collecion of outgoing edges from vertices.
@@ -110,9 +114,9 @@ public class GraphSearcher<T>
     /// <summary>
     /// A searched graph.
     /// </summary>
-    private readonly GraphBase<T> _graph;
+    private readonly VisGraph<G, T> _graph;
 
-    public GraphSearcher(IOrderStructure<int> O, GraphBase<T> graph)
+    public GraphSearcher(IOrderStructure<int> O, VisGraph<G, T> graph)
     {
         _O = O;
         _graph = graph;

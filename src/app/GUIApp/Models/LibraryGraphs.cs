@@ -1,4 +1,5 @@
 using System.Globalization;
+using AVGA.GraphLibrary;
 using AVGA.GraphVisControlLibrary;
 
 namespace GUIApp.Models;
@@ -11,13 +12,14 @@ public static class LibraryGraphs
     /// <summary>
     /// Graf nieskierowany to <see cref="Graph"/> lub <see cref="Graph{T}"/>; pozostałe klasy są skierowane.
     /// </summary>
-    public static bool IsDirected(IVisualGraph graph) =>
-        graph is not Graph && !(graph.GetType().IsGenericType && graph.GetType().GetGenericTypeDefinition() == typeof(Graph<>));
+    public static bool IsDirected(IVisGraph graph) =>
+        graph.InnerGraph is not Graph && !(graph.InnerGraph.GetType().IsGenericType 
+        && graph.InnerGraph.GetType().GetGenericTypeDefinition() == typeof(Graph<>));
 
     /// <summary>
     /// Krawędzie do narysowania - w grafie nieskierowanym każda raz (biblioteka przechowuje oba kierunki).
     /// </summary>
-    public static IEnumerable<(int From, int To, string? Label)> Edges(IVisualGraph graph)
+    public static IEnumerable<(int From, int To, string? Label)> Edges(IVisGraph graph)
     {
         bool directed = IsDirected(graph);
         for (int u = 0; u < graph.VertexCount; u++)
@@ -35,7 +37,7 @@ public static class LibraryGraphs
     /// <summary>
     /// Etykieta krawędzi: waga (przepustowość w sieci) albo "przepustowość / koszt"; brak dla grafów nieważonych.
     /// </summary>
-    public static string? Label(IVisualGraph graph, int u, int v) => graph switch
+    public static string? Label(IVisGraph graph, int u, int v) => graph.InnerGraph switch
     {
         CostNetwork<double, double> g => $"{Format(g.GetEdgeWeightAndCost(u, v).Capacity)} / {Format(g.GetEdgeWeightAndCost(u, v).Cost)}",
         GraphBase<double> g => Format(g.GetEdgeWeight(u, v)),
@@ -45,9 +47,9 @@ public static class LibraryGraphs
     /// <summary>
     /// Czytelna nazwa klasy biblioteki, np. "DirectedGraph&lt;double&gt;".
     /// </summary>
-    public static string TypeName(IVisualGraph graph)
+    public static string TypeName(IVisGraph graph)
     {
-        Type type = graph.GetType();
+        Type type = graph.InnerGraph.GetType();
         string name = type.Name.Split('`')[0];
         return type.IsGenericType
             ? $"{name}<{string.Join(", ", type.GetGenericArguments().Select(a => a == typeof(double) ? "double" : a.Name))}>"

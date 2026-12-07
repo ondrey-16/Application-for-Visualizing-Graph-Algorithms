@@ -15,7 +15,7 @@ public partial class MainViewModel : ViewModelBase
     private readonly AlgorithmRunner _runner;
     private readonly ViewPlanner _planner = new();
     private GraphSource? _canvasSource;
-    private IVisualGraph? _canvasGraph;
+    private IVisGraph? _canvasGraph;
     private int _loadVersion;
 
     public MainViewModel(IFileDialogService files, AlgorithmRunner? runner = null)
@@ -68,7 +68,7 @@ public partial class MainViewModel : ViewModelBase
 
     public bool IsRunning => CurrentRun is not null;
 
-    public string GraphInfo => _canvasGraph is not IVisualGraph graph ? "" :
+    public string GraphInfo => _canvasGraph is not IVisGraph graph ? "" :
         $"{LibraryGraphs.TypeName(graph)}: {graph.VertexCount} wierzchołków, {graph.EdgeCount} krawędzi";
 
     public string OutcomeText => Outcome is null ? "" :
@@ -137,7 +137,7 @@ public partial class MainViewModel : ViewModelBase
     [RelayCommand]
     private async Task Relayout()
     {
-        if (Canvas is CanvasManager canvas && _canvasGraph is IVisualGraph graph)
+        if (Canvas is CanvasManager canvas && _canvasGraph is IVisGraph graph)
         {
             canvas.ApplyLayout(await Task.Run(() => _planner.ArrangeStressMajorization(graph)));
         }

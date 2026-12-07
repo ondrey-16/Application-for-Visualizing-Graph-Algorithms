@@ -1,4 +1,5 @@
 using System.Numerics;
+using AVGA.GraphLibrary;
 using AVGA.GraphVisControlLibrary;
 using GUIApp.Models;
 using GUIApp.Visualization;
@@ -13,33 +14,33 @@ internal static class TestGraphs
     /// <summary>
     /// Ścieżka 0 – 1 – … – (n−1).
     /// </summary>
-    public static Graph Path(int vertexCount)
+    public static VisGraph<Graph> Path(int vertexCount)
     {
         var graph = new Graph(vertexCount);
         for (int v = 1; v < vertexCount; v++)
         {
             graph.AddEdge(v - 1, v);
         }
-        return graph;
+        return new VisGraph<Graph>(graph);
     }
 
     /// <summary>
     /// Ścieżka skierowana 0 → 1 → … → (n−1).
     /// </summary>
-    public static DirectedGraph DirectedPath(int vertexCount)
+    public static VisGraph<DirectedGraph> DirectedPath(int vertexCount)
     {
         var graph = new DirectedGraph(vertexCount);
         for (int v = 1; v < vertexCount; v++)
         {
             graph.AddEdge(v - 1, v);
         }
-        return graph;
+        return new VisGraph<DirectedGraph>(graph);
     }
 
-    public static CanvasManager Canvas(IVisualGraph graph) =>
+    public static CanvasManager Canvas(IVisGraph graph) =>
         new(graph, Enumerable.Range(0, graph.VertexCount).Select(i => new Vector2(i / (float)graph.VertexCount, 0.5f)).ToArray());
 
-    public static GraphSource Source(Func<IVisualGraph> create) => new("test", create);
+    public static GraphSource Source(Func<IVisGraph> create) => new("test", create);
 
     public static GraphSource Example(string name) => ExampleGraphs.All.Single(g => g.Name == name);
 
@@ -60,7 +61,7 @@ internal static class TestGraphs
     /// <summary>
     /// Stan rysunku po zastosowaniu zdarzeń od początku - wzorzec do porównań.
     /// </summary>
-    public static CanvasSnapshot Replay(IVisualGraph graph, IEnumerable<IGraphEvent> events)
+    public static CanvasSnapshot Replay(IVisGraph graph, IEnumerable<IGraphEvent> events)
     {
         var canvas = Canvas(graph);
         foreach (var graphEvent in events)

@@ -49,9 +49,8 @@ public class CostNetwork<TCapacity, TCost> : Network<TCapacity>
         if (ifAdded)
         {
             Cost.SetEdgeWeight(u, v, cost);
-            return true;
         }
-        return false;
+        return ifAdded;
     }
     public override bool AddEdge(int u, int v, TCapacity w)
     {
