@@ -176,12 +176,12 @@ public class GraphEventRecorderTests
     {
         IVisGraph[] graphs =
         [
-            new VisGraph<Graph>(new Graph(2)), 
-            new VisGraph<Graph<double>, double>(new Graph<double>(2)), 
-            new VisGraph<DirectedGraph>(new DirectedGraph(2)), 
+            new VisGraph<Graph>(new Graph(2)),
+            new VisGraph<Graph<double>, double>(new Graph<double>(2)),
+            new VisGraph<DirectedGraph>(new DirectedGraph(2)),
             new VisGraph<DirectedGraph<double>, double>(new DirectedGraph<double>(2)),
             new VisNetwork<Network<double>, double>(new Network<double>(2)),
-            new VisCostNetwork<double, double>(new CostNetwork<double, double>(2)),   
+            new VisCostNetwork<double, double>(new CostNetwork<double, double>(2)),
         ];
 
         foreach (var graph in graphs)

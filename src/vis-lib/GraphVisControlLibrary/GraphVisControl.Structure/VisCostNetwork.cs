@@ -5,7 +5,7 @@ public class VisCostNetwork<TCapacity, TCost> : VisNetwork<CostNetwork<TCapacity
     where TCapacity : INumber<TCapacity>
     where TCost : INumber<TCost>
 {
-    public VisCostNetwork(CostNetwork<TCapacity, TCost> costNetwork) : base(costNetwork){}
+    public VisCostNetwork(CostNetwork<TCapacity, TCost> costNetwork) : base(costNetwork) { }
     public bool AddEdgeWithCost(int u, int v, TCapacity w, TCost cost)
     {
         bool ifAdded = Graph.AddEdgeWithCost(u, v, w, cost);

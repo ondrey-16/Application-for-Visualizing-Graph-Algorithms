@@ -6,7 +6,7 @@ namespace AVGA.GraphVisControlLibrary;
 /// Class with methods which searches a given graph to return edges in a correct order.
 /// <typeparam name="G">Type of decorated graph class</typeparam>
 /// </summary>
-public class GraphSearcher<G> where G: GraphBase
+public class GraphSearcher<G> where G : GraphBase
 {
     /// <summary>
     /// An array of enumerators iterating on a collecion of outgoing edges from vertices.

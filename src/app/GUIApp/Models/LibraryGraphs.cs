@@ -13,7 +13,7 @@ public static class LibraryGraphs
     /// Graf nieskierowany to <see cref="Graph"/> lub <see cref="Graph{T}"/>; pozostałe klasy są skierowane.
     /// </summary>
     public static bool IsDirected(IVisGraph graph) =>
-        graph.InnerGraph is not Graph && !(graph.InnerGraph.GetType().IsGenericType 
+        graph.InnerGraph is not Graph && !(graph.InnerGraph.GetType().IsGenericType
         && graph.InnerGraph.GetType().GetGenericTypeDefinition() == typeof(Graph<>));
 
     /// <summary>

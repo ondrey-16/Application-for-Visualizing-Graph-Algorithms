@@ -1,7 +1,7 @@
 using AVGA.GraphLibrary;
 namespace AVGA.GraphVisControlLibrary;
 
-public class VisGraph<G> : IGraphMethods, IGraphGetOutEdges, IVisGraph where G: GraphBase
+public class VisGraph<G> : IGraphMethods, IGraphGetOutEdges, IVisGraph where G : GraphBase
 {
     public readonly G Graph;
     private bool _activeEventInvoke = true;
@@ -12,7 +12,7 @@ public class VisGraph<G> : IGraphMethods, IGraphGetOutEdges, IVisGraph where G: 
 
     public VisGraph(G graph)
     {
-        Graph = graph; 
+        Graph = graph;
     }
     public bool AddEdge(int u, int v)
     {
@@ -73,7 +73,7 @@ public class VisGraph<G, T> : IWeightedGraphMethods<T>, IGraphGetOutEdges<T>, IV
 
     public VisGraph(G graph)
     {
-        Graph = graph; 
+        Graph = graph;
     }
     public bool AddEdge(int u, int v, T w)
     {

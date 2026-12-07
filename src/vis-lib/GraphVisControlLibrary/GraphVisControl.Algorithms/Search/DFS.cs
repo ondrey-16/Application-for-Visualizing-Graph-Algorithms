@@ -4,7 +4,7 @@ namespace AVGA.GraphVisControlLibrary;
 
 public static class DFSGraphExtender
 {
-     /// <summary>
+    /// <summary>
     /// Returns an object of graph searcher with a queue structure to invoke DFS search methods.
     /// </summary>
     /// <param name="visGraph">An unweighted graph visualization decorator to search.</param>

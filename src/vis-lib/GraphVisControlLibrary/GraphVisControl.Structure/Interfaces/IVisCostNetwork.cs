@@ -1,7 +1,7 @@
 namespace AVGA.GraphVisControlLibrary;
 
 public interface IVisCostNetwork<TCapacity, TCost> : IVisNetwork<TCapacity>
-{   
+{
     /// <summary>
     /// Adds a new edge with cost value. Reports a new edge.
     /// </summary>
