@@ -1,15 +1,17 @@
+using AVGA.GraphLibrary;
+
 namespace AVGA.GraphVisControl.Tests;
 
 public class GraphEventRecorderTests
 {
-    private static Graph<double> Path(int vertexCount)
+    private static VisGraph<Graph<double>, double> Path(int vertexCount)
     {
         var graph = new Graph<double>(vertexCount);
         for (int v = 1; v < vertexCount; v++)
         {
             graph.AddEdge(v - 1, v, 1.0);
         }
-        return graph;
+        return new VisGraph<Graph<double>, double>(graph);
     }
 
     [Fact]
@@ -172,10 +174,14 @@ public class GraphEventRecorderTests
     [Fact]
     public void AllGraphTypes_AreVisualGraphs()
     {
-        IVisualGraph[] graphs =
+        IVisGraph[] graphs =
         [
-            new Graph(2), new Graph<double>(2), new DirectedGraph(2), new DirectedGraph<double>(2),
-            new Network<double>(2), new CostNetwork<double, double>(2),
+            new VisGraph<Graph>(new Graph(2)),
+            new VisGraph<Graph<double>, double>(new Graph<double>(2)),
+            new VisGraph<DirectedGraph>(new DirectedGraph(2)),
+            new VisGraph<DirectedGraph<double>, double>(new DirectedGraph<double>(2)),
+            new VisNetwork<Network<double>, double>(new Network<double>(2)),
+            new VisCostNetwork<double, double>(new CostNetwork<double, double>(2)),
         ];
 
         foreach (var graph in graphs)

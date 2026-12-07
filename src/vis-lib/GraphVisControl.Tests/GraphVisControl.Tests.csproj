@@ -17,6 +17,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\GraphVisControlLibrary\GraphVisControlLibrary.csproj" />
+    <ProjectReference Include="..\..\lib\GraphLibrary\GraphLibrary.csproj" />
   </ItemGroup>
 
 </Project>

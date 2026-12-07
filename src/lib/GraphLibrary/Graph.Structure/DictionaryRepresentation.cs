@@ -3,7 +3,7 @@ namespace AVGA.GraphLibrary;
 /// <summary>
 /// Representation of unweighted graphs operating on adjacency dictionary.
 /// </summary>
-public class DictionaryRepresentation : IGraphMethods, ICloneable
+public class DictionaryRepresentation : IGraphMethods, IGraphGetOutEdges, ICloneable
 {
     /// <summary>
     /// An adjacency structure.
@@ -185,7 +185,7 @@ public class DictionaryRepresentation : IGraphMethods, ICloneable
 /// Representation of weighted graphs operating on adjacency dictionary.
 /// </summary>
 /// <typeparam name="T">Type of edges weights.</typeparam>
-public class DictionaryRepresentation<T> : IWeightedGraphMethods<T>, ICloneable
+public class DictionaryRepresentation<T> : IWeightedGraphMethods<T>, IGraphGetOutEdges<T>, ICloneable
 {
     /// <summary>
     /// An adjacency structure.

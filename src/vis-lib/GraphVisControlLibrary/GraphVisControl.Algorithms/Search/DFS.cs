@@ -1,21 +1,21 @@
+using AVGA.GraphLibrary;
+
 namespace AVGA.GraphVisControlLibrary;
 
-/// <summary>
-/// Extends graph classes with DFS algorithms methods.
-/// </summary>
 public static class DFSGraphExtender
 {
     /// <summary>
-    /// Returns an object of graph searcher with a stack structure to invoke DFS search methods.
+    /// Returns an object of graph searcher with a queue structure to invoke DFS search methods.
     /// </summary>
-    /// <param name="graph">A graph to search.</param>
-    public static GraphSearcher DFS(this GraphBase graph)
-        => new GraphSearcher(new Stack<int>(), graph);
+    /// <param name="visGraph">An unweighted graph visualization decorator to search.</param>
+    public static GraphSearcher<G> DFS<G>(this VisGraph<G> visGraph)
+        where G : GraphBase => new GraphSearcher<G>(new GraphLibrary.Stack<int>(), visGraph);
 
     /// <summary>
-    /// Returns an object of graph searcher with a stack structure to invoke DFS search methods.
+    /// Returns an object of graph searcher with a queue structure to invoke DFS search methods.
     /// </summary>
-    /// <param name="graph">A weighted graph to search.</param>
-    public static GraphSearcher<T> DFS<T>(this GraphBase<T> graph)
-        => new GraphSearcher<T>(new Stack<int>(), graph);
+    /// <param name="visGraph">A weighted graph visualization decorator to search.</param>
+    public static GraphSearcher<G, T> DFS<G, T>(this VisGraph<G, T> visGraph)
+        where G : GraphBase<T>
+        where T : INumber<T>, IMinMaxValue<T> => new GraphSearcher<G, T>(new GraphLibrary.Stack<int>(), visGraph);
 }

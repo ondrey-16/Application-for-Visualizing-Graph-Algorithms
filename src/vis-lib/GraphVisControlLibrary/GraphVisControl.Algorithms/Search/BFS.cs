@@ -1,3 +1,5 @@
+using AVGA.GraphLibrary;
+
 namespace AVGA.GraphVisControlLibrary;
 
 public static class BFSGraphExtender
@@ -5,14 +7,15 @@ public static class BFSGraphExtender
     /// <summary>
     /// Returns an object of graph searcher with a queue structure to invoke BFS search methods.
     /// </summary>
-    /// <param name="graph">A graph to search.</param>
-    public static GraphSearcher BFS(this GraphBase graph)
-        => new GraphSearcher(new Queue<int>(), graph);
+    /// <param name="visGraph">An unweighted graph visualization decorator to search.</param>
+    public static GraphSearcher<G> BFS<G>(this VisGraph<G> visGraph)
+        where G : GraphBase => new GraphSearcher<G>(new GraphLibrary.Queue<int>(), visGraph);
 
     /// <summary>
     /// Returns an object of graph searcher with a queue structure to invoke BFS search methods.
     /// </summary>
-    /// <param name="graph">A weighted graph to search.</param>
-    public static GraphSearcher<T> BFS<T>(this GraphBase<T> graph)
-        => new GraphSearcher<T>(new Queue<int>(), graph);
+    /// <param name="visGraph">A weighted graph visualization decorator to search.</param>
+    public static GraphSearcher<G, T> BFS<G, T>(this VisGraph<G, T> visGraph)
+        where G : GraphBase<T>
+        where T : INumber<T>, IMinMaxValue<T> => new GraphSearcher<G, T>(new GraphLibrary.Queue<int>(), visGraph);
 }
