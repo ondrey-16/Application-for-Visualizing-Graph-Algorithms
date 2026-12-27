@@ -1,12 +1,11 @@
+using AVGA.GraphLibrary;
+
 namespace AVGA.GraphVisControlLibrary;
 
-/// <summary>
-/// Common interface of all graphs reporting visualization events - unweighted (<see cref="GraphBase"/>)
-/// and weighted (<see cref="GraphBase{T}"/>), including flow networks. Lets visualization code and own algorithms
-/// work with any graph type.
-/// </summary>
-public interface IVisualGraph : IGraphMethods, IGraphWithEvent
+public interface IVisGraph : IGraphMethods
 {
+    public IGraphMethods InnerGraph { get; }
+    public event EventHandler<IGraphEvent>? GraphEvent;
     /// <summary>
     /// Reports a visit of the vertex.
     /// </summary>
@@ -58,4 +57,15 @@ public interface IVisualGraph : IGraphMethods, IGraphWithEvent
     /// Turns event reporting off (e.g. to measure an algorithm without visualization overhead).
     /// </summary>
     public void Stop();
+}
+
+public interface IVisGraph<T> : IVisGraph
+{
+    /// <summary>
+    /// Reports a modified edge weight.
+    /// </summary>
+    /// <param name="u">Start of the edge.</param>
+    /// <param name="v">End of the edge.</param>
+    /// <param name="w">New edge weight.</param>
+    public void ModifyEdge(int u, int v, T w);
 }

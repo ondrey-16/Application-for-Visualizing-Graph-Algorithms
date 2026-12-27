@@ -1,4 +1,5 @@
 using System.Numerics;
+using AVGA.GraphLibrary;
 using AVGA.GraphVisControlLibrary;
 using GUIApp.Visualization;
 
@@ -19,7 +20,7 @@ public class CanvasManagerTests
     [Fact]
     public void FromWeightedLibraryGraph_EdgesHaveLabels()
     {
-        var graph = new DirectedGraph<double>(2);
+        var graph = new VisGraph<DirectedGraph<double>, double>(new DirectedGraph<double>(2));
         graph.AddEdge(0, 1, 2.5);
 
         var canvas = TestGraphs.Canvas(graph);

@@ -1,3 +1,4 @@
+using AVGA.GraphLibrary;
 using AVGA.GraphVisControlLibrary;
 
 namespace GUIApp.Models;
@@ -36,7 +37,7 @@ public static class ExampleGraphs
         ])),
     ];
 
-    private static Graph Grid(int width, int height)
+    private static VisGraph<Graph> Grid(int width, int height)
     {
         var graph = new Graph(width * height);
         for (int v = 0; v < width * height; v++)
@@ -50,35 +51,35 @@ public static class ExampleGraphs
                 graph.AddEdge(v, v + width);
             }
         }
-        return graph;
+        return new VisGraph<Graph>(graph);
     }
 
-    private static TGraph Unweighted<TGraph>(TGraph graph, IEnumerable<(int From, int To)> edges) where TGraph : GraphBase
+    private static VisGraph<TGraph> Unweighted<TGraph>(TGraph graph, IEnumerable<(int From, int To)> edges) where TGraph : GraphBase
     {
         foreach (var (from, to) in edges)
         {
             graph.AddEdge(from, to);
         }
-        return graph;
+        return new VisGraph<TGraph>(graph);
     }
 
-    private static TGraph Weighted<TGraph>(TGraph graph, IEnumerable<(int From, int To, double Weight)> edges)
+    private static VisGraph<TGraph, double> Weighted<TGraph>(TGraph graph, IEnumerable<(int From, int To, double Weight)> edges)
         where TGraph : GraphBase<double>
     {
         foreach (var (from, to, weight) in edges)
         {
             graph.AddEdge(from, to, weight);
         }
-        return graph;
+        return new VisGraph<TGraph, double>(graph);
     }
 
-    private static CostNetwork<double, double> WithCosts(
+    private static VisCostNetwork<double, double> WithCosts(
         CostNetwork<double, double> network, IEnumerable<(int From, int To, double Capacity, double Cost)> edges)
     {
         foreach (var (from, to, capacity, cost) in edges)
         {
             network.AddEdgeWithCost(from, to, capacity, cost);
         }
-        return network;
+        return new VisCostNetwork<double, double>(network);
     }
 }

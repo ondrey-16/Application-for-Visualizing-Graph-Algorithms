@@ -29,7 +29,7 @@ public static class AlgorithmCatalog
     /// <summary>
     /// Kolejność odwiedzin: start, a potem wierzchołki w kolejności odkrycia.
     /// </summary>
-    private static string VisitOrder(IVisualGraph graph, bool breadthFirst, int source)
+    private static string VisitOrder(IVisGraph graph, bool breadthFirst, int source)
     {
         var order = new List<int> { source };
         var visited = new HashSet<int> { source };
@@ -47,7 +47,7 @@ public static class AlgorithmCatalog
     /// Przeszukanie całego grafu tworzy las: każda krawędź odkrywająca wierzchołek należy do drzewa,
     /// więc liczba drzew = wierzchołki − krawędzie odkrywające.
     /// </summary>
-    private static string SearchForest(IVisualGraph graph)
+    private static string SearchForest(IVisGraph graph)
     {
         var seen = new HashSet<int>();
         int treeEdges = 0;
@@ -65,7 +65,7 @@ public static class AlgorithmCatalog
     /// <summary>
     /// Szuka ścieżki przeszukiwaniem DFS biblioteki i zaznacza wynik na grafie.
     /// </summary>
-    private static string FindPath(IVisualGraph graph, int source, int target)
+    private static string FindPath(IVisGraph graph, int source, int target)
     {
         IReadOnlyList<int>? path = LibrarySearch.PathDfs(graph, source, target);
         if (path is null)

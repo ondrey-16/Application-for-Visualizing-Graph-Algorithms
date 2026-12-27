@@ -17,7 +17,7 @@ public sealed record VertexParameter(string Key, string Label, bool DefaultsToLa
 public sealed record GraphAlgorithm(
     string Name,
     IReadOnlyList<VertexParameter> Parameters,
-    Func<IVisualGraph, IReadOnlyDictionary<string, int>, string> Run)
+    Func<IVisGraph, IReadOnlyDictionary<string, int>, string> Run)
 {
     public override string ToString() => Name;
 }

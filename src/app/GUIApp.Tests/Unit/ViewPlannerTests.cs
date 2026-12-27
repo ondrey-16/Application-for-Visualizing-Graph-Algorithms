@@ -1,4 +1,5 @@
 using System.Numerics;
+using AVGA.GraphLibrary;
 using AVGA.GraphVisControlLibrary;
 using GUIApp.Models;
 using GUIApp.Visualization;
@@ -7,7 +8,7 @@ namespace GUIApp.Tests.Unit;
 
 public class ViewPlannerTests
 {
-    private static Vector2[] Arrange(IVisualGraph graph) => new ViewPlanner().ArrangeStressMajorization(graph);
+    private static Vector2[] Arrange(IVisGraph graph) => new ViewPlanner().ArrangeStressMajorization(graph);
 
     [Theory]
     [InlineData(0)]
@@ -15,13 +16,13 @@ public class ViewPlannerTests
     [InlineData(2)]
     public void TinyGraphs_AreHandled(int vertexCount)
     {
-        Assert.Equal(vertexCount, Arrange(new Graph(vertexCount)).Length);
+        Assert.Equal(vertexCount, Arrange(new VisGraph<Graph>(new Graph(vertexCount))).Length);
     }
 
     [Fact]
     public void SingleVertex_IsCentered()
     {
-        Assert.Equal(new Vector2(0.5f, 0.5f), Arrange(new Graph(1))[0]);
+        Assert.Equal(new Vector2(0.5f, 0.5f), Arrange(new VisGraph<Graph>(new Graph(1)))[0]);
     }
 
     [Fact]
@@ -61,7 +62,7 @@ public class ViewPlannerTests
     [Fact]
     public void DisconnectedVertices_DoNotOverlap()
     {
-        var positions = Arrange(new Graph(4));
+        var positions = Arrange(new VisGraph<Graph>(new Graph(4)));
 
         for (int i = 0; i < positions.Length; i++)
         {

@@ -71,7 +71,7 @@ public sealed class AlgorithmRun : IStepSource
     /// Po anulowaniu nie czekamy na wątek algorytmu: rejestrator zostaje podpięty i najbliższe zgłoszone zdarzenie
     /// przerwie algorytm wyjątkiem, który nie wychodzi poza ten przebieg.
     /// </remarks>
-    private async Task<RunOutcome> RunAsync(GraphAlgorithm algorithm, IVisualGraph graph, GraphSource source,
+    private async Task<RunOutcome> RunAsync(GraphAlgorithm algorithm, IVisGraph graph, GraphSource source,
         IReadOnlyDictionary<string, int> arguments, TimeSpan timeout)
     {
         try

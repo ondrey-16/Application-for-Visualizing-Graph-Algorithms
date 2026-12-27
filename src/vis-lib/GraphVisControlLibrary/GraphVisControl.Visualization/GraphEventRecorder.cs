@@ -20,7 +20,7 @@ namespace AVGA.GraphVisControlLibrary;
 /// </remarks>
 public sealed class GraphEventRecorder : IDisposable
 {
-    private readonly IGraphWithEvent _graph;
+    private readonly IVisGraph _graph;
     private readonly List<IGraphEvent> _events = new();
     private readonly Lock _lock = new();
     private readonly int _maxEvents;
@@ -29,7 +29,7 @@ public sealed class GraphEventRecorder : IDisposable
     /// <param name="graph">Observed graph.</param>
     /// <param name="maxEvents">Maximum number of recorded events.</param>
     /// <param name="cancellation">Token stopping the algorithm at its next event.</param>
-    public GraphEventRecorder(IGraphWithEvent graph, int maxEvents = int.MaxValue, CancellationToken cancellation = default)
+    public GraphEventRecorder(IVisGraph graph, int maxEvents = int.MaxValue, CancellationToken cancellation = default)
     {
         _graph = graph;
         _maxEvents = maxEvents;

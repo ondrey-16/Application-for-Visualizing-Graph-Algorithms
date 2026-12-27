@@ -4,7 +4,7 @@ namespace AVGA.GraphLibrary;
 /// Abstract class for unweighted graphs objects.
 /// </summary>
 /// <typeparam name="T">Type of edges weights.</typeparam>
-public abstract class GraphBase : IGraphMethods
+public abstract class GraphBase : IGraphMethods, IGraphGetOutEdges
 {
     /// <summary>
     /// A graph representation based on a adjacency dictionary.
@@ -46,7 +46,7 @@ public abstract class GraphBase : IGraphMethods
 /// Abstract class for weighted graphs objects.
 /// </summary>
 /// <typeparam name="T">Type of edges weights.</typeparam>
-public abstract class GraphBase<T> : IWeightedGraphMethods<T>
+public abstract class GraphBase<T> : IWeightedGraphMethods<T>, IGraphGetOutEdges<T>
 {
     /// <summary>
     /// A graph representation based on a adjacency dictionary.

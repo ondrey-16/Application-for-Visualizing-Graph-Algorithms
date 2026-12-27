@@ -14,7 +14,7 @@ public class DependencyTests
     [Fact]
     public void VisualizationLibrary_DoesNotDependOnUserInterface()
     {
-        var references = typeof(IVisualGraph).Assembly.GetReferencedAssemblies().Select(a => a.Name!);
+        var references = typeof(IVisGraph).Assembly.GetReferencedAssemblies().Select(a => a.Name!);
 
         Assert.DoesNotContain(references, name => UiAssemblies.Any(name.StartsWith) || name.StartsWith("GUIApp"));
     }

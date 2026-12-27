@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Text;
+using AVGA.GraphLibrary;
 using AVGA.GraphVisControlLibrary;
 
 namespace GUIApp.Models;
@@ -27,7 +28,7 @@ public static class GraphFile
         bool weighted = data.Split('\n')[0].Split(' ').Length > 2; // "from to" = graf nieważony
         var source = new GraphSource(name, () => Create(data, kind, weighted));
 
-        IVisualGraph graph;
+        IVisGraph graph;
         try
         {
             graph = source.Create();
@@ -43,7 +44,7 @@ public static class GraphFile
         return source;
     }
 
-    private static IVisualGraph Create(string data, GraphKind kind, bool weighted)
+    private static IVisGraph Create(string data, GraphKind kind, bool weighted)
     {
         using var stream = new MemoryStream(Encoding.UTF8.GetBytes(data));
         var culture = CultureInfo.CurrentCulture;
@@ -52,12 +53,12 @@ public static class GraphFile
         {
             return (kind, weighted) switch
             {
-                (GraphKind.Undirected, false) => new Graph(stream),
-                (GraphKind.Undirected, true) => new Graph<double>(stream),
-                (GraphKind.Directed, false) => new DirectedGraph(stream),
-                (GraphKind.Directed, true) => new DirectedGraph<double>(stream),
-                (GraphKind.FlowNetwork, _) => new Network<double>(stream),
-                (GraphKind.CostNetwork, _) => new CostNetwork<double, double>(stream),
+                (GraphKind.Undirected, false) => new VisGraph<Graph>(new Graph(stream)),
+                (GraphKind.Undirected, true) => new VisGraph<Graph<double>, double>(new Graph<double>(stream)),
+                (GraphKind.Directed, false) => new VisGraph<DirectedGraph>(new DirectedGraph(stream)),
+                (GraphKind.Directed, true) => new VisGraph<DirectedGraph<double>, double>(new DirectedGraph<double>(stream)),
+                (GraphKind.FlowNetwork, _) => new VisNetwork<Network<double>, double>(new Network<double>(stream)),
+                (GraphKind.CostNetwork, _) => new VisCostNetwork<double, double>(new CostNetwork<double, double>(stream)),
                 _ => throw new ArgumentOutOfRangeException(nameof(kind), kind, null),
             };
         }
