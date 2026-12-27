@@ -59,7 +59,7 @@ public interface IVisGraph : IGraphMethods
     public void Stop();
 }
 
-public interface IVisGraph<T> : IVisGraph
+public interface IVisGraph<T> : IVisGraph, IWeightedGraphMethods<T>
 {
     /// <summary>
     /// Reports a modified edge weight.

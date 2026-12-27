@@ -44,6 +44,13 @@ public static class GraphFile
         return source;
     }
 
+    private static readonly GraphFactory graphFactory = new GraphFactory();
+    private static readonly GraphFactory<double> weightedGraphFactory = new GraphFactory<double>();
+    private static readonly DirectedGraphFactory digraphFactory = new DirectedGraphFactory();
+    private static readonly DirectedGraphFactory<double> weightedDigraphFactory = new DirectedGraphFactory<double>();
+    private static readonly NetworkFactory<double> networkFactory = new NetworkFactory<double>();
+    private static readonly CostNetworkFactory<double, double> costNetworkFactory = new CostNetworkFactory<double, double>();
+
     private static IVisGraph Create(string data, GraphKind kind, bool weighted)
     {
         using var stream = new MemoryStream(Encoding.UTF8.GetBytes(data));
@@ -53,12 +60,12 @@ public static class GraphFile
         {
             return (kind, weighted) switch
             {
-                (GraphKind.Undirected, false) => new VisGraph<Graph>(new Graph(stream)),
-                (GraphKind.Undirected, true) => new VisGraph<Graph<double>, double>(new Graph<double>(stream)),
-                (GraphKind.Directed, false) => new VisGraph<DirectedGraph>(new DirectedGraph(stream)),
-                (GraphKind.Directed, true) => new VisGraph<DirectedGraph<double>, double>(new DirectedGraph<double>(stream)),
-                (GraphKind.FlowNetwork, _) => new VisNetwork<Network<double>, double>(new Network<double>(stream)),
-                (GraphKind.CostNetwork, _) => new VisCostNetwork<double, double>(new CostNetwork<double, double>(stream)),
+                (GraphKind.Undirected, false) => graphFactory.buildVisGraph(stream),
+                (GraphKind.Undirected, true) => weightedGraphFactory.buildVisGraph(stream),
+                (GraphKind.Directed, false) => digraphFactory.buildVisGraph(stream),
+                (GraphKind.Directed, true) => weightedDigraphFactory.buildVisGraph(stream),
+                (GraphKind.FlowNetwork, _) => networkFactory.buildVisGraph(stream),
+                (GraphKind.CostNetwork, _) => costNetworkFactory.buildVisGraph(stream),
                 _ => throw new ArgumentOutOfRangeException(nameof(kind), kind, null),
             };
         }
