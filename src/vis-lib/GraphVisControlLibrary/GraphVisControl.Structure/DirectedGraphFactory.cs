@@ -3,15 +3,15 @@ namespace AVGA.GraphVisControlLibrary;
 
 public class DirectedGraphFactory : GraphFactoryBase<VisGraph<DirectedGraph>, DirectedGraph>
 {
-    protected override DirectedGraph createGraph(int V) => new DirectedGraph(V);
-    protected override DirectedGraph createGraph(Stream s) => new DirectedGraph(s);
-    protected override VisGraph<DirectedGraph> createVisGraph(DirectedGraph graph) => new VisGraph<DirectedGraph>(graph);
+    protected override DirectedGraph CreateGraph(int V) => new DirectedGraph(V);
+    protected override DirectedGraph CreateGraph(Stream s) => new DirectedGraph(s);
+    protected override VisGraph<DirectedGraph> CreateVisGraph(DirectedGraph graph) => new VisGraph<DirectedGraph>(graph);
 }
 
-public class DirectedGraphFactory<T> : GraphFactoryBase<VisGraph<DirectedGraph<T>, T>, DirectedGraph<T>, T>
+public class DirectedGraphFactory<T> : GraphFactoryBase<VisGraph<DirectedGraph<T>, T>, DirectedGraph<T>>
 {
-    protected override DirectedGraph<T> createGraph(int V) => new DirectedGraph<T>(V);
-    protected override DirectedGraph<T> createGraph(Stream s) => new DirectedGraph<T>(s);
-    protected override VisGraph<DirectedGraph<T>, T> createVisGraph(DirectedGraph<T> graph)
+    protected override DirectedGraph<T> CreateGraph(int V) => new DirectedGraph<T>(V);
+    protected override DirectedGraph<T> CreateGraph(Stream s) => new DirectedGraph<T>(s);
+    protected override VisGraph<DirectedGraph<T>, T> CreateVisGraph(DirectedGraph<T> graph)
         => new VisGraph<DirectedGraph<T>, T>(graph);
 }

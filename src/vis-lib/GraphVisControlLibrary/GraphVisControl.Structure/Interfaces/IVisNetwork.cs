@@ -1,6 +1,6 @@
 namespace AVGA.GraphVisControlLibrary;
 
-public interface IVisNetwork<T> : IVisGraph<T>
+public interface IVisNetwork<T> : IVisWeightedGraph<T>
 {
     /// <summary>
     /// Reports a modified edge flow.
