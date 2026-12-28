@@ -40,10 +40,22 @@ public class Graph : GraphBase
     public override int EdgeCount => _representation.EdgeCount / 2;
 
     public override bool AddEdge(int u, int v)
-        => _representation.AddEdge(u, v) && _representation.AddEdge(v, u);
+    {
+        if (_representation.AddEdge(u, v))
+        {
+            return _representation.AddEdge(v, u);
+        }
+        return false;
+    }
 
     public override bool RemoveEdge(int u, int v)
-        => _representation.RemoveEdge(u, v) && _representation.RemoveEdge(v, u);
+    {
+        if (_representation.RemoveEdge(u, v))
+        {
+            return _representation.RemoveEdge(v, u);
+        }
+        return false;
+    }
 
     public override object Clone()
     {
@@ -97,10 +109,28 @@ public class Graph<T> : GraphBase<T>
     public override int EdgeCount => _representation.EdgeCount / 2;
 
     public override bool AddEdge(int u, int v, T w)
-        => _representation.AddEdge(u, v, w) && _representation.AddEdge(v, u, w);
+    {
+        if (_representation.AddEdge(u, v, w))
+        {
+            return _representation.AddEdge(v, u, w);
+        }
+        return false;
+    }
 
     public override bool RemoveEdge(int u, int v)
-        => _representation.RemoveEdge(u, v) && _representation.RemoveEdge(v, u);
+    {
+        if (_representation.RemoveEdge(u, v))
+        {
+            return _representation.RemoveEdge(v, u);
+        }
+        return false;
+    }
+
+    public override void SetEdgeWeight(int u, int v, T w)
+    {
+        base.SetEdgeWeight(u, v, w);
+        _representation.SetEdgeWeight(v, u, w);
+    }
 
     public override object Clone()
     {

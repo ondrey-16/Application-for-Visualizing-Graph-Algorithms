@@ -9,7 +9,7 @@ public class Network<T> : DirectedGraph<T> where T : INumber<T>
     /// <summary>
     /// A graph storing a flow function found by provided algorithms.
     /// </summary>
-    public DirectedGraph<T> Flow { get; private set; }
+    public DirectedGraph<T> Flow { get; protected set; }
 
     public Network(int V) : base(V)
     {
@@ -39,13 +39,31 @@ public class Network<T> : DirectedGraph<T> where T : INumber<T>
         }
     }
 
+    /// <summary>
+    /// Adds a new edge, if possible. Value "w" must be positive.
+    /// </summary>
+    /// <param name="u">Start vertex.</param>
+    /// <param name="v">End vertex.</param>
+    /// <param name="w">Edge weight.</param>
+    /// <returns>If edge was added properly.</returns>
     public override bool AddEdge(int u, int v, T w)
     {
-        return base.AddEdge(u, v, w) && Flow.AddEdge(u, v, T.Zero);
+        if (CapacityValidator<T>.CheckIfValid(w))
+        {
+            return base.AddEdge(u, v, w) && Flow.AddEdge(u, v, T.Zero);
+        }
+
+        return false;
     }
     public override bool RemoveEdge(int u, int v)
     {
         return base.RemoveEdge(u, v) && Flow.RemoveEdge(u, v);
+    }
+
+    public override void SetEdgeWeight(int u, int v, T w)
+    {
+        CapacityValidator<T>.IsValid(w);
+        base.SetEdgeWeight(u, v, w);
     }
 
     public override object Clone()

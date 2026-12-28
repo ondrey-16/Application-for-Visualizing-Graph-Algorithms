@@ -3,12 +3,12 @@ namespace AVGA.GraphLibrary;
 /// <summary>
 /// Representation of unweighted graphs operating on adjacency dictionary.
 /// </summary>
-public class DictionaryRepresentation : IGraphMethods, IGraphGetOutEdges, ICloneable
+public class DictionaryRepresentation : IUnweightedGraphMethods, ICloneable
 {
     /// <summary>
     /// An adjacency structure.
     /// </summary>
-    private Dictionary<int, List<int>> _adjacencyDictionary;
+    private readonly Dictionary<int, List<int>> _adjacencyDictionary;
     /// <summary>
     /// An array of counts of vertices incoming degrees.
     /// </summary>
@@ -52,7 +52,6 @@ public class DictionaryRepresentation : IGraphMethods, IGraphGetOutEdges, IClone
         _adjacencyDictionary = new();
 
         string? line;
-        int maxV = 0;
 
         using StreamReader sr = new(s);
 
@@ -74,16 +73,16 @@ public class DictionaryRepresentation : IGraphMethods, IGraphGetOutEdges, IClone
 
             int maxL = Math.Max(u, v);
 
-            if (maxL >= maxV)
+            if (maxL >= VertexCount)
             {
-                for (int i = maxV; i <= maxL; i++)
+                for (int i = VertexCount; i <= maxL; i++)
                 {
                     _adjacencyDictionary.Add(i, new List<int>());
                     _inDegrees.Add(0);
                     _outDegrees.Add(0);
                 }
 
-                maxV = maxL + 1;
+                VertexCount = maxL + 1;
             }
 
             if (HasEdge(u, v))
@@ -96,8 +95,6 @@ public class DictionaryRepresentation : IGraphMethods, IGraphGetOutEdges, IClone
             _outDegrees[u]++;
             EdgeCount++;
         }
-
-        VertexCount = maxV;
     }
     /// <summary>
     /// Adds the edge to graph's representation if doesn't exist.
@@ -108,7 +105,7 @@ public class DictionaryRepresentation : IGraphMethods, IGraphGetOutEdges, IClone
     public bool AddEdge(int u, int v)
     {
         if (EdgeValidator.CheckIfValid(u, v, VertexCount)
-            && !_adjacencyDictionary[u].Any(e => e == v))
+            && !_adjacencyDictionary[u].Contains(v))
         {
             _adjacencyDictionary[u].Add(v);
             EdgeCount++;
@@ -162,8 +159,22 @@ public class DictionaryRepresentation : IGraphMethods, IGraphGetOutEdges, IClone
     {
         DictionaryRepresentation cloned = new(VertexCount);
 
-        cloned._adjacencyDictionary = new(_adjacencyDictionary);
+        foreach (var (i, vertices) in _adjacencyDictionary)
+        {
+            cloned._adjacencyDictionary[i] = new List<int>(vertices.Count);
+            foreach (var vertex in vertices)
+            {
+                cloned._adjacencyDictionary[i].Add(vertex);
+            }
+        }
+
         cloned.EdgeCount = EdgeCount;
+        
+        for (int i = 0; i < VertexCount; i++)
+        {
+            cloned._inDegrees[i] = _inDegrees[i];
+            cloned._outDegrees[i] = _outDegrees[i];
+        }
 
         return cloned;
     }
@@ -185,12 +196,12 @@ public class DictionaryRepresentation : IGraphMethods, IGraphGetOutEdges, IClone
 /// Representation of weighted graphs operating on adjacency dictionary.
 /// </summary>
 /// <typeparam name="T">Type of edges weights.</typeparam>
-public class DictionaryRepresentation<T> : IWeightedGraphMethods<T>, IGraphGetOutEdges<T>, ICloneable
+public class DictionaryRepresentation<T> : IWeightedGraphMethods<T>, ICloneable
 {
     /// <summary>
     /// An adjacency structure.
     /// </summary>
-    private Dictionary<int, List<(int vertex, T weight)>> _adjacencyDictionary;
+    private readonly Dictionary<int, List<(int vertex, T weight)>> _adjacencyDictionary;
     /// <summary>
     /// An array of counts of vertices incoming degrees.
     /// </summary>
@@ -235,7 +246,6 @@ public class DictionaryRepresentation<T> : IWeightedGraphMethods<T>, IGraphGetOu
         _adjacencyDictionary = new();
 
         string? line;
-        int maxV = 0;
 
         using StreamReader sr = new(s);
 
@@ -257,16 +267,16 @@ public class DictionaryRepresentation<T> : IWeightedGraphMethods<T>, IGraphGetOu
 
             int maxL = Math.Max(u, v);
 
-            if (maxL >= maxV)
+            if (maxL >= VertexCount)
             {
-                for (int i = maxV; i <= maxL; i++)
+                for (int i = VertexCount; i <= maxL; i++)
                 {
                     _adjacencyDictionary.Add(i, new List<(int, T)>());
                     _inDegrees.Add(0);
                     _outDegrees.Add(0);
                 }
 
-                maxV = maxL + 1;
+                VertexCount = maxL + 1;
             }
 
             if (HasEdge(u, v))
@@ -286,8 +296,6 @@ public class DictionaryRepresentation<T> : IWeightedGraphMethods<T>, IGraphGetOu
             _outDegrees[u]++;
             EdgeCount++;
         }
-
-        VertexCount = maxV;
     }
 
     /// <summary>
@@ -381,8 +389,22 @@ public class DictionaryRepresentation<T> : IWeightedGraphMethods<T>, IGraphGetOu
     {
         DictionaryRepresentation<T> cloned = new(VertexCount);
 
-        cloned._adjacencyDictionary = new(_adjacencyDictionary);
+        foreach (var (i, edges) in _adjacencyDictionary)
+        {
+            cloned._adjacencyDictionary[i] = new List<(int vertex, T weight)>(edges.Count);
+            foreach (var edge in edges)
+            {
+                cloned._adjacencyDictionary[i].Add(edge);
+            }
+        }
+
         cloned.EdgeCount = EdgeCount;
+        
+        for (int i = 0; i < VertexCount; i++)
+        {
+            cloned._inDegrees[i] = _inDegrees[i];
+            cloned._outDegrees[i] = _outDegrees[i];
+        }
 
         return cloned;
     }
