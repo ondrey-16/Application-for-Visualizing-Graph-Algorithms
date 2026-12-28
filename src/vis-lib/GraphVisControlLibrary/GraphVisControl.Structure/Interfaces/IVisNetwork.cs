@@ -1,6 +1,10 @@
 namespace AVGA.GraphVisControlLibrary;
 
-public interface IVisNetwork<T> : IVisGraph<T>
+/// <summary>
+/// Interface with methods which should be implemented by VisNetwork classes.
+/// </summary>
+/// <typeparam name="T"></typeparam>
+public interface IVisNetwork<T> : IVisWeightedGraph<T>
 {
     /// <summary>
     /// Reports a modified edge flow.

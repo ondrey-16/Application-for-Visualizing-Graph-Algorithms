@@ -78,6 +78,7 @@ public class CostNetwork<TCapacity, TCost> : Network<TCapacity>
     {
         CostNetwork<TCapacity, TCost> cloned = new(VertexCount);
         cloned._representation = (DictionaryRepresentation<TCapacity>)_representation.Clone();
+        cloned.Flow = (DirectedGraph<TCapacity>)Flow.Clone();
         cloned.Cost = (DirectedGraph<TCost>)Cost.Clone();
 
         return cloned;

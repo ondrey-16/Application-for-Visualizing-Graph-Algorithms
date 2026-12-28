@@ -1,36 +1,24 @@
 using AVGA.GraphLibrary;
 namespace AVGA.GraphVisControlLibrary;
 
+/// <summary>
+/// Abstract class for Factories classes building Graph and VisGraph objects.
+/// </summary>
+/// <typeparam name="VG">Type of VisGraph object implementing IVisGraph interface.</typeparam>
+/// <typeparam name="G">Type of Graph object implementing IGraphMethods interface.</typeparam>
 public abstract class GraphFactoryBase<VG, G> : IGraphFactory<VG, G>
-    where G : GraphBase
+    where G : IGraphMethods
     where VG : IVisGraph
 {
-    protected abstract G createGraph(int V);
-    protected abstract G createGraph(Stream s);
-    protected abstract VG createVisGraph(G graph);
+    protected abstract G CreateGraph(int V);
+    protected abstract G CreateGraph(Stream s);
+    protected abstract VG CreateVisGraph(G graph);
 
-    public G buildGraph(int V) => createGraph(V);
-    public G buildGraph(Stream s) => createGraph(s);
-    public VG buildVisGraph(int V) => buildVisGraph(createGraph(V));
+    public G BuildGraph(int V) => CreateGraph(V);
+    public G BuildGraph(Stream s) => CreateGraph(s);
+    public VG BuildVisGraph(int V) => BuildVisGraph(CreateGraph(V));
 
-    public VG buildVisGraph(Stream s) => buildVisGraph(createGraph(s));
+    public VG BuildVisGraph(Stream s) => BuildVisGraph(CreateGraph(s));
 
-    public VG buildVisGraph(G graph) => createVisGraph(graph);
-}
-
-public abstract class GraphFactoryBase<VG, G, T> : IGraphFactory<VG, G, T>
-    where G : GraphBase<T>
-    where VG : IVisGraph<T>
-{
-    protected abstract G createGraph(int V);
-    protected abstract G createGraph(Stream s);
-    protected abstract VG createVisGraph(G graph);
-
-    public G buildGraph(int V) => createGraph(V);
-    public G buildGraph(Stream s) => createGraph(s);
-    public VG buildVisGraph(int V) => buildVisGraph(createGraph(V));
-
-    public VG buildVisGraph(Stream s) => buildVisGraph(createGraph(s));
-
-    public virtual VG buildVisGraph(G graph) => createVisGraph(graph);
+    public VG BuildVisGraph(G graph) => CreateVisGraph(graph);
 }

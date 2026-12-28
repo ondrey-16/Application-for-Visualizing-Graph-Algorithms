@@ -3,8 +3,7 @@ namespace AVGA.GraphLibrary;
 /// <summary>
 /// Abstract class for unweighted graphs objects.
 /// </summary>
-/// <typeparam name="T">Type of edges weights.</typeparam>
-public abstract class GraphBase : IGraphMethods, IGraphGetOutEdges
+public abstract class GraphBase : IUnweightedGraphMethods, ICloneable
 {
     /// <summary>
     /// A graph representation based on a adjacency dictionary.
@@ -15,7 +14,7 @@ public abstract class GraphBase : IGraphMethods, IGraphGetOutEdges
     /// Constructs an empty graph reserved for V vertices.
     /// </summary>
     /// <param name="V">Count of vertices.</param>
-    public GraphBase(int V)
+    protected GraphBase(int V)
     {
         _representation = new DictionaryRepresentation(V);
     }
@@ -23,7 +22,7 @@ public abstract class GraphBase : IGraphMethods, IGraphGetOutEdges
     /// Constructs a graph compatible with data read from stream.
     /// </summary>
     /// <param name="s">Graph data stream</param>
-    public GraphBase(Stream s)
+    protected GraphBase(Stream s)
     {
         _representation = new DictionaryRepresentation(s);
     }
@@ -46,7 +45,7 @@ public abstract class GraphBase : IGraphMethods, IGraphGetOutEdges
 /// Abstract class for weighted graphs objects.
 /// </summary>
 /// <typeparam name="T">Type of edges weights.</typeparam>
-public abstract class GraphBase<T> : IWeightedGraphMethods<T>, IGraphGetOutEdges<T>
+public abstract class GraphBase<T> : IWeightedGraphMethods<T>, ICloneable
 {
     /// <summary>
     /// A graph representation based on a adjacency dictionary.
@@ -57,7 +56,7 @@ public abstract class GraphBase<T> : IWeightedGraphMethods<T>, IGraphGetOutEdges
     /// Constructs a weighted graph reserved for V vertices.
     /// </summary>
     /// <param name="V">Count of vertices.</param>
-    public GraphBase(int V)
+    protected GraphBase(int V)
     {
         _representation = new DictionaryRepresentation<T>(V);
     }
@@ -66,7 +65,7 @@ public abstract class GraphBase<T> : IWeightedGraphMethods<T>, IGraphGetOutEdges
     /// </summary>
     /// <param name="s">Graph data stream</param>
     /// <param name="weightReader">Function for weights proper parsing.</param>
-    public GraphBase(Stream s, Func<List<string>, T>? weightReader = null)
+    protected GraphBase(Stream s, Func<List<string>, T>? weightReader = null)
     {
         _representation = new DictionaryRepresentation<T>(s,
             (weightReader is not null) ? weightReader : WeightReader<T>.Read);
@@ -84,5 +83,5 @@ public abstract class GraphBase<T> : IWeightedGraphMethods<T>, IGraphGetOutEdges
     public bool HasEdge(int u, int v) => _representation.HasEdge(u, v);
     public IEnumerable<Edge<T>> GetOutEdges(int v) => _representation.GetOutEdges(v);
     public T GetEdgeWeight(int u, int v) => _representation.GetEdgeWeight(u, v);
-    public void SetEdgeWeight(int u, int v, T w) => _representation.SetEdgeWeight(u, v, w);
+    public virtual void SetEdgeWeight(int u, int v, T w) => _representation.SetEdgeWeight(u, v, w);
 }

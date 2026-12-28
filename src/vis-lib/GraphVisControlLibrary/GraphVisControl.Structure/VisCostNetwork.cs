@@ -1,6 +1,11 @@
 using AVGA.GraphLibrary;
 namespace AVGA.GraphVisControlLibrary;
 
+/// <summary>
+/// A decorator for CostNetwork graphs objects.
+/// </summary>
+/// <typeparam name="TCapacity">Type of capacity values.</typeparam>
+/// <typeparam name="TCost">Type of cost values.</typeparam>
 public class VisCostNetwork<TCapacity, TCost> : VisNetwork<CostNetwork<TCapacity, TCost>, TCapacity>
     where TCapacity : INumber<TCapacity>
     where TCost : INumber<TCost>

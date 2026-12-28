@@ -1,6 +1,11 @@
 using AVGA.GraphLibrary;
 namespace AVGA.GraphVisControlLibrary;
 
+/// <summary>
+/// A decorator for Network graphs objects.
+/// </summary>
+/// <typeparam name="N">Type of a decorated Network object.</typeparam>
+/// <typeparam name="T">Type of weights values.</typeparam>
 public class VisNetwork<N, T> : VisGraph<N, T>, IVisNetwork<T>
     where N : Network<T>
     where T : INumber<T>

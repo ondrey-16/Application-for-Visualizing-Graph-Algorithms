@@ -16,12 +16,12 @@ public class LibraryGraphsTests
     [Fact]
     public void IsDirected_DependsOnLibraryClass()
     {
-        Assert.False(LibraryGraphs.IsDirected(graphFactory.buildVisGraph(2)));
-        Assert.False(LibraryGraphs.IsDirected(weightedGraphFactory.buildVisGraph(2)));
-        Assert.True(LibraryGraphs.IsDirected(digraphFactory.buildVisGraph(2)));
-        Assert.True(LibraryGraphs.IsDirected(weightedDigraphFactory.buildVisGraph(2)));
-        Assert.True(LibraryGraphs.IsDirected(networkFactory.buildVisGraph(2)));
-        Assert.True(LibraryGraphs.IsDirected(costNetworkFactory.buildVisGraph(2)));
+        Assert.False(LibraryGraphs.IsDirected(graphFactory.BuildVisGraph(2)));
+        Assert.False(LibraryGraphs.IsDirected(weightedGraphFactory.BuildVisGraph(2)));
+        Assert.True(LibraryGraphs.IsDirected(digraphFactory.BuildVisGraph(2)));
+        Assert.True(LibraryGraphs.IsDirected(weightedDigraphFactory.BuildVisGraph(2)));
+        Assert.True(LibraryGraphs.IsDirected(networkFactory.BuildVisGraph(2)));
+        Assert.True(LibraryGraphs.IsDirected(costNetworkFactory.BuildVisGraph(2)));
     }
 
     [Fact]
@@ -31,7 +31,7 @@ public class LibraryGraphsTests
         graph.AddEdge(2, 0);
         graph.AddEdge(1, 2);
 
-        Assert.Equal([(0, 2, null), (1, 2, null)], LibraryGraphs.Edges(graphFactory.buildVisGraph(graph)));
+        Assert.Equal([(0, 2, null), (1, 2, null)], LibraryGraphs.Edges(graphFactory.BuildVisGraph(graph)));
     }
 
     [Fact]
@@ -41,27 +41,27 @@ public class LibraryGraphsTests
         graph.AddEdge(2, 0);
         graph.AddEdge(0, 2);
 
-        Assert.Equal([(0, 2, null), (2, 0, null)], LibraryGraphs.Edges(digraphFactory.buildVisGraph(graph)));
+        Assert.Equal([(0, 2, null), (2, 0, null)], LibraryGraphs.Edges(digraphFactory.BuildVisGraph(graph)));
     }
 
     [Fact]
     public void Labels_ShowWeightCapacityAndCost()
     {
-        var weighted = weightedGraphFactory.buildVisGraph(2);
+        var weighted = weightedGraphFactory.BuildVisGraph(2);
         weighted.AddEdge(0, 1, 1.25);
-        var network = costNetworkFactory.buildVisGraph(2);
+        var network = costNetworkFactory.BuildVisGraph(2);
         network.AddEdgeWithCost(0, 1, 4, 0.5);
         Assert.Equal("1.25", LibraryGraphs.Label(weighted, 0, 1));
         Assert.Equal("4 / 0.5", LibraryGraphs.Label(network, 0, 1));
-        Assert.Null(LibraryGraphs.Label(graphFactory.buildVisGraph(1), 0, 1));
+        Assert.Null(LibraryGraphs.Label(graphFactory.BuildVisGraph(1), 0, 1));
     }
 
     [Fact]
     public void TypeName_IsReadable()
     {
-        Assert.Equal("Graph", LibraryGraphs.TypeName(graphFactory.buildVisGraph(1)));
-        Assert.Equal("Network<double>", LibraryGraphs.TypeName(networkFactory.buildVisGraph(1)));
-        Assert.Equal("CostNetwork<double, double>", LibraryGraphs.TypeName(costNetworkFactory.buildVisGraph(1)));
+        Assert.Equal("Graph", LibraryGraphs.TypeName(graphFactory.BuildVisGraph(1)));
+        Assert.Equal("Network<double>", LibraryGraphs.TypeName(networkFactory.BuildVisGraph(1)));
+        Assert.Equal("CostNetwork<double, double>", LibraryGraphs.TypeName(costNetworkFactory.BuildVisGraph(1)));
     }
 
     [Fact]

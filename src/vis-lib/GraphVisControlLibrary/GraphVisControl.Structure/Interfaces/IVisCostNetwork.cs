@@ -1,5 +1,10 @@
 namespace AVGA.GraphVisControlLibrary;
 
+/// <summary>
+/// Interface with methods which should be implemented by VisCostNetwork classes.
+/// </summary>
+/// <typeparam name="TCapacity">Type of capacity values.</typeparam>
+/// <typeparam name="TCost">Type of cost values</typeparam>
 public interface IVisCostNetwork<TCapacity, TCost> : IVisNetwork<TCapacity>
 {
     /// <summary>

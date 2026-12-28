@@ -2,10 +2,13 @@ using AVGA.GraphLibrary;
 
 namespace AVGA.GraphVisControlLibrary;
 
+/// <summary>
+/// Interface with methods which should be implemented by VisGraph classes.
+/// </summary>
 public interface IVisGraph : IGraphMethods
 {
-    public IGraphMethods InnerGraph { get; }
     public event EventHandler<IGraphEvent>? GraphEvent;
+    public IGraphMethods InnerGraph { get; }
     /// <summary>
     /// Reports a visit of the vertex.
     /// </summary>
@@ -57,15 +60,4 @@ public interface IVisGraph : IGraphMethods
     /// Turns event reporting off (e.g. to measure an algorithm without visualization overhead).
     /// </summary>
     public void Stop();
-}
-
-public interface IVisGraph<T> : IVisGraph, IWeightedGraphMethods<T>
-{
-    /// <summary>
-    /// Reports a modified edge weight.
-    /// </summary>
-    /// <param name="u">Start of the edge.</param>
-    /// <param name="v">End of the edge.</param>
-    /// <param name="w">New edge weight.</param>
-    public void ModifyEdge(int u, int v, T w);
 }

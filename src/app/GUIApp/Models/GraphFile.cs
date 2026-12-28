@@ -60,12 +60,12 @@ public static class GraphFile
         {
             return (kind, weighted) switch
             {
-                (GraphKind.Undirected, false) => graphFactory.buildVisGraph(stream),
-                (GraphKind.Undirected, true) => weightedGraphFactory.buildVisGraph(stream),
-                (GraphKind.Directed, false) => digraphFactory.buildVisGraph(stream),
-                (GraphKind.Directed, true) => weightedDigraphFactory.buildVisGraph(stream),
-                (GraphKind.FlowNetwork, _) => networkFactory.buildVisGraph(stream),
-                (GraphKind.CostNetwork, _) => costNetworkFactory.buildVisGraph(stream),
+                (GraphKind.Undirected, false) => graphFactory.BuildVisGraph(stream),
+                (GraphKind.Undirected, true) => weightedGraphFactory.BuildVisGraph(stream),
+                (GraphKind.Directed, false) => digraphFactory.BuildVisGraph(stream),
+                (GraphKind.Directed, true) => weightedDigraphFactory.BuildVisGraph(stream),
+                (GraphKind.FlowNetwork, _) => networkFactory.BuildVisGraph(stream),
+                (GraphKind.CostNetwork, _) => costNetworkFactory.BuildVisGraph(stream),
                 _ => throw new ArgumentOutOfRangeException(nameof(kind), kind, null),
             };
         }
