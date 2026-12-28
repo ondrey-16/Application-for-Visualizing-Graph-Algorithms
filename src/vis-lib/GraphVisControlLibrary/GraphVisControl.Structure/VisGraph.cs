@@ -1,6 +1,10 @@
 using AVGA.GraphLibrary;
 namespace AVGA.GraphVisControlLibrary;
 
+/// <summary>
+/// A visualization decorator for graphs objects.
+/// </summary>
+/// <typeparam name="G">Type of a decorated graph object inheriting from GraphBase class.</typeparam>
 public class VisGraph<G> : VisGraphBase<G>, IVisUnweightedGraph where G : GraphBase
 {
     public VisGraph(G graph) : base(graph)
@@ -17,6 +21,11 @@ public class VisGraph<G> : VisGraphBase<G>, IVisUnweightedGraph where G : GraphB
     public IEnumerable<Edge> GetOutEdges(int v) => Graph.GetOutEdges(v);
 }
 
+/// <summary>
+/// A decorator for graphs objects.
+/// </summary>
+/// <typeparam name="G">Type of a decorated graph object inheriting from GraphBase&lt;T&gt; class.</typeparam>
+/// <typeparam name="T">Type of weights values.</typeparam>
 public class VisGraph<G, T> : VisGraphBase<G>, IVisWeightedGraph<T> where G : GraphBase<T>
 {
     public VisGraph(G graph) : base(graph)

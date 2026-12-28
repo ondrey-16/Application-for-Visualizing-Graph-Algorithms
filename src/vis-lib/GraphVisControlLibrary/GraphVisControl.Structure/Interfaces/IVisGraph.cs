@@ -2,6 +2,9 @@ using AVGA.GraphLibrary;
 
 namespace AVGA.GraphVisControlLibrary;
 
+/// <summary>
+/// Interface with methods which should be implemented by VisGraph classes.
+/// </summary>
 public interface IVisGraph : IGraphMethods
 {
     public event EventHandler<IGraphEvent>? GraphEvent;

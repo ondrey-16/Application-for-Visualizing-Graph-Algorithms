@@ -1,6 +1,10 @@
 using AVGA.GraphLibrary;
 namespace AVGA.GraphVisControlLibrary;
 
+/// <summary>
+/// Abstract class for IGraphMethods objects decorators with additional methods for a proper visualization process and special events invocation.
+/// </summary>
+/// <typeparam name="G">Type of decorated object.</typeparam>
 public abstract class VisGraphBase<G> : IVisGraph
     where G : IGraphMethods
 {
