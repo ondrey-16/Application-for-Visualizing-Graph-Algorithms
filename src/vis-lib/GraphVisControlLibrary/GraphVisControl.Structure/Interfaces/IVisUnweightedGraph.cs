@@ -6,4 +6,4 @@ namespace AVGA.GraphVisControlLibrary;
 /// Interface which should be implemented by VisGraph classes for unweighted graphs.
 /// </summary>
 public interface IVisUnweightedGraph : IVisGraph, IUnweightedGraphMethods
-{}
+{ }

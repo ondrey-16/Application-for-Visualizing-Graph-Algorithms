@@ -8,7 +8,7 @@ namespace AVGA.GraphVisControlLibrary;
 public class VisGraph<G> : VisGraphBase<G>, IVisUnweightedGraph where G : GraphBase
 {
     public VisGraph(G graph) : base(graph)
-    {}
+    { }
     public bool AddEdge(int u, int v)
     {
         bool ifAdded = Graph.AddEdge(u, v);
@@ -29,7 +29,7 @@ public class VisGraph<G> : VisGraphBase<G>, IVisUnweightedGraph where G : GraphB
 public class VisGraph<G, T> : VisGraphBase<G>, IVisWeightedGraph<T> where G : GraphBase<T>
 {
     public VisGraph(G graph) : base(graph)
-    {}
+    { }
     public bool AddEdge(int u, int v, T w)
     {
         bool ifAdded = Graph.AddEdge(u, v, w);

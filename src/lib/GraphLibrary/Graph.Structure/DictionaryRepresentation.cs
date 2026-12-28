@@ -169,7 +169,7 @@ public class DictionaryRepresentation : IUnweightedGraphMethods, ICloneable
         }
 
         cloned.EdgeCount = EdgeCount;
-        
+
         for (int i = 0; i < VertexCount; i++)
         {
             cloned._inDegrees[i] = _inDegrees[i];
@@ -399,7 +399,7 @@ public class DictionaryRepresentation<T> : IWeightedGraphMethods<T>, ICloneable
         }
 
         cloned.EdgeCount = EdgeCount;
-        
+
         for (int i = 0; i < VertexCount; i++)
         {
             cloned._inDegrees[i] = _inDegrees[i];

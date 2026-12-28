@@ -9,7 +9,7 @@ public interface IUnweightedGraphMethods : IGraphMethods
     /// <param name="v">End vertex.</param>
     /// <returns>If edge was added properly.</returns>
     public bool AddEdge(int u, int v);
-    
+
     /// <summary>
     /// Return edges comming out a vertex.
     /// </summary>
